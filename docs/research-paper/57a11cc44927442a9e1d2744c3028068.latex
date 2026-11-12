@@ -1,0 +1,1096 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same} % disable monospaced font for URLs
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+Low-Latency Bidirectional Malayalam-English Speech Translation with
+Emotion Preservation
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule()
+\endhead
+Kevin S
+
+\emph{Dept. of Computer Science}
+
+\emph{Sacred Heart College (Autonomous)}
+
+Thevara, Kochi, India
+
+kevinsaraths@gmail.com & Guide: Mr. Vishnu Mohan C.
+
+\emph{Assistant Professor}
+
+\emph{Department of Computer Science}
+
+\emph{Sacred Heart College (Autonomous)}
+
+Thevara, Kochi, India
+
+vishnumohan@shcollege.ac.in \\
+& \\
+\bottomrule()
+\end{longtable}
+
+\emph{\textbf{Abstract -} To the best of the author\textquotesingle s
+knowledge, no system has been reported that provides low-latency,
+emotion-preserving, bidirectional speech-to-speech translation between
+Malayalam and English. This paper reviews four streams of work
+(speech-to-speech translation, low-latency simultaneous translation,
+cross-lingual emotion transfer, and Malayalam language-technology
+resources) and shows that little work exists at their intersection. A
+three-part solution is then proposed to close this gap: a parallel,
+emotion-annotated Malayalam-English speech corpus; a streaming cascaded
+speech-to-speech translation system with a cross-lingual
+emotion-transfer module; and a speech-emotion-recognition-based
+evaluation protocol that considers three aspects: latency, translation
+fidelity, and emotion preservation.}
+
+\emph{\textbf{Keywords -} speech-to-speech translation, low-latency
+translation, emotion preservation, Malayalam, cross-lingual emotion
+transfer, speech emotion recognition}
+
+\textbf{\textsc{I. Introduction}}
+
+Speech-to-speech translation (S2ST) using massively multilingual models
+is developing rapidly but is still at an early stage, with uneven
+language coverage. Translation effort is concentrated on high-resource
+languages, and the emotional prosody of the source speech is often lost.
+Malayalam is a Dravidian language with more than 35 million speakers and
+is highly complex in terms of morphology (agglutination). Although
+several resources are available for Malayalam, they are not sufficient
+for expressive, streaming speech-to-speech translation. None of the
+publicly documented S2ST systems identified in this review supports
+Malayalam speech output; the largest open multilingual system,
+SeamlessM4T, does not support it {[}2{]}. Commercial cascade products
+(e.g., Google Translate and Google Gemini live translation) may be able
+to output Malayalam audio through general-purpose TTS, but no published,
+measurable evidence exists of low latency or of emotion retention in the
+translated Malayalam speech.
+
+Simultaneous translation and cross-lingual emotion transfer are both
+research fields that have reached a good degree of maturity, but they
+have been studied largely independently and have been tested almost
+exclusively on high-resource language pairs. This paper presents a
+methodology for developing a streaming, bidirectional, emotion-aware
+S2ST pipeline for the Malayalam-English language pair.
+
+Overall, the goal of this work is to provide a repeatable template for
+expressive speech translation in language pairs that remain relatively
+under-resourced for the task. The paper specifies the requirements for
+building a parallel emotion-annotated speech corpus, proposes a cascaded
+architecture built around a cross-lingual emotion-transfer module, and
+proposes an evaluation protocol based on speech emotion recognition
+(SER) metrics. Section II reviews the literature on S2ST, latency
+reduction, emotion transfer, and Malayalam resources, and concludes with
+a statement of the research gap. Section III outlines the proposed
+methodology, including the corpus design, the system architecture, and
+the experimental evaluation. Section IV concludes the paper.
+
+\textbf{\textsc{II. Literature Review}}
+
+The literature is grouped into four research strands that have developed
+largely independently: speech-to-speech translation, low-latency and
+simultaneous translation, emotion preservation in speech translation and
+synthesis, and language-technology resources for Malayalam. Each strand
+is examined in turn, and the section closes with a statement of the gap
+at their intersection.
+
+\emph{\textbf{A. Speech-to-Speech Translation: From Cascades to Textless
+Systems}}
+
+S2ST transforms speech in a source language into natural-sounding speech
+in a target language, and two families of systems exist. Most deployed
+systems are cascades of automatic speech recognition (ASR), machine
+translation (MT), and text-to-speech (TTS). Cascades represent the
+current practical state of the art because each stage can be trained,
+optimized, and debugged independently and errors can be traced to a
+single stage {[}1{]}. By contrast, end-to-end systems translate directly
+between acoustic representations, usually working on discrete speech
+units extracted by a self-supervised encoder. They avoid the propagation
+of errors and the loss of information caused by an intermediate text
+bottleneck and are better able to handle non-linguistic information such
+as prosody across languages {[}1{]}. Discrete-unit baselines have
+recently become available for Indic languages {[}8{]}, and the
+end-to-end family is again relevant to the Indian context, although it
+remains computationally demanding.
+
+The most robust open baselines are offered by Meta\textquotesingle s
+Seamless family. SeamlessM4T v2 accepts speech input in 101 languages
+and produces text output in 96 languages, but its speech output covers
+only 36 target languages {[}2{]}. Extending coverage beyond translation
+into English, narrowing the gap between high- and low-resource
+languages, and moving beyond fragile cascades are all stated as open
+problems by the SeamlessM4T authors themselves. The implication for
+Malayalam is direct: the largest open S2ST system does not include
+Malayalam as a supported speech-output language, and none of the
+publicly documented research systems discussed in this paper provides
+Malayalam speech output. This finding is limited to the published
+research literature; commercial systems may change quickly.
+
+Indic languages are a recent addition to shared evaluation tasks: IWSLT
+2024 was the first evaluation campaign to include them as a common
+track. Resources are also emerging rapidly. Indic-ST pairs approximately
+6,800 hours of English speech with text translations in 15 Indic
+languages across four domains: conversational audio, religious texts,
+education, and news {[}3{]}. BHASAANUVAAD provides over 44,000 hours of
+audio and 17 million aligned text pieces for 14 Indian languages and
+English {[}35{]}, and IndicST provides a further 10.8 thousand hours of
+training data and 1.13 thousand hours of evaluation data for ASR and
+speech-to-text translation with speech large language models {[}4{]}.
+
+Literature on Malayalam-English is scarce. One published system uses the
+SpeechRecognition library and a CTranslate2 model to translate Malayalam
+speech into English text, explicitly highlighting the difficulties posed
+by Malayalam morphology {[}5{]}. A second, IndicTrans2-based pipeline
+combines speech-to-text and text-to-speech to translate between Indian
+languages through an intermediate text stage, also in near real time.
+Neither system is truly streaming, neither addresses emotional prosody,
+and neither generates Malayalam speech output. No speech-to-speech
+translation system for Malayalam speech has yet been reported.
+
+\emph{\textbf{B. Low-Latency and Simultaneous Speech Translation}}
+
+In speech translation, latency is governed by two coupled decisions:
+reading from the source stream and emitting to the target stream. If the
+system reads too little, source context is lost; if it reads too much,
+the listener waits too long for output. The literature proposes a range
+of solutions.
+
+In cascaded systems, the most prevalent architecture places a
+segmentation model between ASR and MT so that the translation module
+receives complete, syntactically stable units without waiting for the
+end of the utterance; this remains the standard design for
+quality-latency trade-offs in streaming simultaneous systems. In
+on-device deployment, streaming RNN-T ASR is combined with
+alignment-based streaming MT, and beam-search, timeout, and
+forced-finalization heuristics limit how long the decoder may wait
+before committing to an output. Learned read/write policies improve on
+handcrafted heuristics: REINA, a policy trained with a regularized
+entropy-based loss, delivers a significantly better latency-quality
+trade-off than previous baselines, and for augmented-memory streaming
+transformers, the policy is conditioned on memory of past context, which
+stabilizes policy learning.
+
+From the synthesis point of view, incremental TTS generates speech from
+partial text, and the prefix-to-prefix framework has been shown to
+achieve first-utterance latency of O(1) with respect to speech length
+{[}6{]}. Incremental ST has also been adopted in cascade-based
+speech-to-speech translation. Simultaneous S2ST systems have been
+implemented with three fully incremental modules (ASR, MT, and TTS),
+with the temporal difference between source speech and translated speech
+at the listener\textquotesingle s ear measured as Ear-Voice Span and
+speaking latency {[}7{]}. Stream-level latency metrics (average lagging,
+differentiable average lagging, and average proportion) have become the
+standard way of reporting latency in the field. Practical techniques
+such as pseudo-lookahead and duration scaling regularly save 0.2-0.5
+seconds of overall delay.
+
+All of the systems mentioned above target English and European and/or
+East Asian languages. Although the Indic ASR, MT, and TTS components
+that a streaming or simultaneous speech translation system would need
+have matured, no open, published streaming or simultaneous speech
+translation system has been demonstrated for Malayalam or any other
+Dravidian language. The closest prior art is Hindi, which SeamlessM4T
+supports as a speech-output language, and the Indic-S2ST dataset
+{[}3{]}, which supports offline unit-based S2ST trained on roughly 600
+hours of paired speech across 14 Indic languages.
+
+\emph{\textbf{C. Emotion Preservation in Speech Translation and
+Synthesis}}
+
+Translating emotion is the newest and least mature of the four strands.
+In textless S2ST, expressivity is achieved by predicting pitch and
+duration at the discrete-unit level from multilingual emotion embeddings
+trained on emotion-labelled data from multiple languages {[}9{]}.
+Because no naturally occurring resource provides emotionally matched
+bilingual speech, unit-based expressive S2ST data are being constructed
+from movie audio. Meta\textquotesingle s SeamlessExpressive and
+SeamlessStreaming models were the first to combine expressivity with
+streaming in a single system and are presented as the first publicly
+released models to support real-time expressive cross-lingual
+communication {[}2{]}. However, the language pairs covered by this
+combination are limited to English-European pairs, and demonstrations so
+far are confined to them.
+
+Cross-lingual emotion transfer in TTS has evolved faster. METTS uses
+multi-scale emotion modeling with language-agnostic emotion embeddings
+to transfer emotion across speakers and languages while avoiding the
+introduction of an \textquotesingle accent emotion\textquotesingle{}
+{[}10{]}. Consequently, the target voice is not expected to acquire a
+Malayalam accent when speaking the target language (English). DiCLET-TTS
+achieves cross-lingual emotion transfer using diffusion {[}11{]}, and
+iEmoTTS separates prosody from timbre for cross-speaker emotion transfer
+{[}12{]}. Prosody-compensation training and synthetic-data augmentation
+have both been shown to achieve cross-speaker and cross-language style
+transfer without parallel emotional data, at low resource cost.
+
+There is still no consensus on how to measure emotion preservation. A
+recent study proposed several metrics that do not rely on embedding
+similarity: the balanced-accuracy ratio, the emotion-preservation rate,
+Cohen\textquotesingle s kappa between source and target emotion
+predictions, and valence-arousal similarity. These are more reliable
+than cosine-style embedding comparisons for estimating how much emotion
+survives translation in expressive S2ST {[}13{]}.
+
+There is hardly any expressive translation work for Indian languages.
+For Indic languages, emotion-aware translation research includes a
+neural machine translation (NMT) system developed through transfer
+learning that is both emotion- and semantic-aware {[}14{]}. The only
+expressive Indic TTS dataset found, Rasa, covers only Assamese, Bengali,
+and Tamil and excludes Malayalam {[}34{]}. No published work was found
+that integrates emotion transfer with the speech translation process in
+any Dravidian language.
+
+\emph{\textbf{D. Malayalam: Language Resources and the Emotion Gap}}
+
+Although basic speech resources exist for Malayalam, downstream systems
+are still lacking. The Malayalam Speech Corpus of roughly 250 hours was
+designed to support research on Dravidian languages and is one of the
+earliest open Malayalam ASR resources {[}15{]}. Malayalam ASR remains
+relatively under-resourced, showing significant performance gaps
+relative to other Indic languages on the IndicVoices benchmark, an
+inclusive multilingual speech dataset for Indian languages. Even so, ASR
+has made steady progress: prompt-tuning of Whisper has reduced the
+Malayalam word error rate (WER) from 41.79\% to 33.69\% {[}26{]}, and
+subword-based language modeling tailored to the morphological complexity
+of Malayalam has achieved a WER of 10.6\% {[}16{]}.
+
+From the synthesis perspective, an offline Malayalam TTS has been
+developed using Tacotron2 with WaveGlow, trained by transfer learning
+from higher-resource languages, demonstrating that synthesis is feasible
+with a small-scale, single-voice model {[}17{]}. On the translation
+side, IndicTrans2 (IT2) translates between English and all 22 scheduled
+Indian languages, including Malayalam, in both directions, and provides
+the MT backbone for this work {[}28{]}.
+
+The emotional resources for Malayalam are monolingual and small. A
+CNN-based speech emotion recognition system for Malayalam was trained on
+manually annotated movie-clip data and is reported to reach an average
+recognition accuracy of about 71\% across the emotion categories
+{[}18{]}, although the source publication gives limited detail on the
+number of categories and the recording conditions. An earlier ANN/SVM
+study developed a Malayalam speech emotion recognition database
+{[}19{]}. IIITSaint-EmoMDB added valence-arousal ratings from multiple
+annotators to categorical emotion labels, along with self-reported
+depression screening data {[}20{]}. On the text side, sentences from
+Malayalam novels have been classified into emotion categories and
+intensity levels using SVM classifiers {[}21{]}. No Malayalam-English
+emotional speech corpus exists: the available resources are monolingual,
+too small to train an emotive translation or synthesis model, and
+unsuitable for cross-lingual emotion-transfer research. The components
+of a Malayalam S2ST system are therefore isolated from one another, have
+not been integrated, and lack an emotional parallel corpus to support
+integration.
+
+\textbf{TABLE I. SUMMARY OF RELATED WORK AND THE IDENTIFIED GAP}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1722}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1742}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1099}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1004}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1021}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1170}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1125}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1118}}@{}}
+\toprule()
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Study}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Language(s)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{ASR}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{MT}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TTS}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Streaming}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Emotion}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{S2ST}
+\end{minipage} \\
+\midrule()
+\endhead
+\textbf{Sunny et al. {[}5{]}} & Malayalam→English (text output) & Yes &
+Yes & -\/- & No & No & No \\
+\textbf{IndicTrans2-based pipeline} & Indic languages & Yes & Yes & Yes
+& No & No & Yes (offline) \\
+\textbf{SeamlessM4T v2 / SeamlessExpressive {[}2{]}} & English-European
+(high-resource) & Yes & Yes & Yes & Yes & Yes & Yes \\
+\textbf{Proposed (this thesis)} & Malayalam-English & Yes & Yes & Yes &
+Yes & Yes & Yes \\
+\bottomrule()
+\end{longtable}
+
+As Table I shows, no reviewed system combines full Malayalam-English
+coverage with streaming, emotion-aware, bidirectional speech-to-speech
+translation; the proposed system targets this combination.
+
+\emph{\textbf{E. Gap Statement}}
+
+The four strands reviewed above show that (i) the best open S2ST systems
+exclude Malayalam from speech output, and resources for Indic languages
+are relatively new; (ii) the streaming and simultaneous translation
+literature has been validated only on non-Indic languages; (iii)
+emotion-transfer methodology in TTS and textless S2ST has been validated
+only on high-resource languages; and (iv) the Malayalam
+language-technology stack of ASR, MT, and TTS is individually viable but
+not yet integrated, and its measurement standards are very recent. The
+combination of these four conditions -\/- low-latency,
+emotion-preserving, bidirectional speech-to-speech translation from
+Malayalam to English and from English to Malayalam -\/- is largely
+untouched, and no published system, dataset, or evaluation protocol
+identified in this review addresses it (Table I). The proposed thesis
+addresses this intersection in three ways: a parallel emotional
+Malayalam-English speech corpus; a streaming, bidirectional, cascaded
+S2ST system incorporating a cross-lingual emotion-transfer module; and
+an SER-based emotion-preservation evaluation protocol for an Indic
+language pair.
+
+\textbf{\textsc{III. Methodology}}
+
+\emph{\textbf{A. Overview and Research Design}}
+
+The methodology follows a data-first approach, since the corpus is
+required for all downstream tasks such as translation fine-tuning,
+emotion-transfer training, and emotion-preservation evaluation. The
+system is then built as a streaming cascade that reuses mature Malayalam
+components where available, with a novel cross-lingual emotion-transfer
+component added at the synthesis stage. Finally, a protocol is defined
+to measure three qualities that are often conflated: translation
+fidelity, latency, and emotion preservation.
+
+Three principles govern this design. First, resource realism: each
+component is chosen to be trainable with the corpus described in §3.B
+together with existing public resources, and does not require parallel
+unit-level data, which do not exist for emotional Malayalam. Second,
+inspectability: in a cascaded architecture the emotion module can be
+removed and studied in isolation, so that its contribution can be
+observed, whereas in an end-to-end system it would be lost. Third,
+bidirectionality: every module is designed to work in both directions,
+Malayalam-to-English and English-to-Malayalam, which are structurally
+different because of the asymmetry in resources (Malayalam ASR is more
+developed than Malayalam TTS).
+
+To keep the scope manageable, the main contribution of this thesis is
+limited to a cross-lingual, emotion-preserving S2ST framework for
+Malayalam-English and an associated parallel emotional corpus. The
+Malayalam and English ASR, MT, and TTS components are treated not as
+research contributions in themselves but as adapted and reused building
+blocks, while the research effort is concentrated on the corpus, the
+emotion-transfer module, and the evaluation protocol that brings them
+together. The work is therefore organized as a phased research plan,
+shown in Table II.
+
+\textbf{TABLE II. PHASED RESEARCH WORKFLOW}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule()
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Phase}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Description}
+\end{minipage} \\
+\midrule()
+\endhead
+\textbf{Phase 1} & Corpus collection \\
+\textbf{Phase 2} & Annotation and validation \\
+\textbf{Phase 3} & Baseline speech emotion recognition (SER) \\
+\textbf{Phase 4} & Baseline ASR / MT / TTS \\
+\textbf{Phase 5} & Emotion transfer \\
+\textbf{Phase 6} & Streaming integration \\
+\textbf{Phase 7} & Complete evaluation \\
+\bottomrule()
+\end{longtable}
+
+Each phase depends on the outputs of the one before it; in particular,
+no translation, emotion, or streaming component is trained before the
+corpus (Phase 1) and its validated SER baseline (Phase 3) are in place.
+
+\emph{\textbf{B. The Parallel Emotional Malayalam-English Corpus}}
+
+\emph{1) Rationale and Design Targets}
+
+The corpus will serve as the foundation of the thesis and as a citable
+contribution in its own right: it will be used to train the translation
+and emotion modules and to provide the held-out evaluation set for each
+metric in §3.D. It addresses the parallel-resource problem identified in
+§2.D. Its design follows the Quechua Collao dimensional emotion corpus
+{[}22{]}, which involved scripting utterances by emotion, transcription,
+and categorical and dimensional annotation, a workflow also surveyed in
+the multimodal emotion dataset literature {[}23{]}.
+
+Two properties define the corpus. The first is parallelism: every
+Malayalam sentence has an English counterpart, since both the evaluation
+of emotion preservation (interlingual) and the evaluation of emotion
+transfer (translingual) require matched pairs. The second is dimensional
+completeness: every sentence carries both dimensional and categorical
+annotation, so that differences in valence and intensity can be measured
+even when the discrete categories are the same.
+
+\emph{2) Emotion Taxonomy and Stimuli}
+
+The corpus uses six categories: happy, sad, angry, fear, surprise, and
+neutral. This Ekman-derived set covers the valence-arousal space while
+keeping the categories easy to elicit, and it is similar to the
+seven-category schemes of existing Malayalam SER corpora. The seed
+sentences are short (5-10 words), culture-independent, free of
+culture-specific references, and natural in translation. They are
+produced in two stages: sixty sentences (ten per emotion) are
+hand-written in Malayalam and translated to and from English, and 40-50
+sentences per emotion per speaker are then generated from templates.
+Emotions that fail the annotation-agreement criteria set in §3.B.6 are
+revised and re-piloted.
+
+\emph{3) Speakers and Scale (Ideal Version)}
+
+The corpus is expected to contain 600-1000 utterances per language (6
+emotions × 4-6 bilingual speakers, gender-balanced, × 25-30 sentences
+per speaker per emotion), amounting to 45-60 minutes of audio per
+language. This scale rests on precedent: existing work on Malayalam SER
+shows that a CNN-based emotion recognizer can be trained on about 1.15
+hours of speech {[}18{]}, and the emotion-transfer module is designed to
+work from conditioning information rather than bulk parallel data, as in
+disentanglement-based approaches. The corpus is not intended as a
+primary training corpus; it serves as a fine-tuning and evaluation
+corpus that supplements publicly available Malayalam ASR corpora of
+about 250 hours {[}15{]} and existing translation corpora. If pilot
+validation (§3.B.7) yields a score below the threshold, or the emotion
+module performs below its threshold, the design is scaled along planned
+axes: additional crowdsourced speakers are recruited, or additional
+template-generated sentences are added, without repeating the pilot.
+
+\emph{4) Collection Protocol}
+
+The corpus is built from three streams. The primary stream is scripted
+acted speech, in which bilingual speakers perform both the seed and the
+expanded sentences, giving full parallel control that no existing
+Malayalam resource provides. The secondary stream is naturalistic movie
+extraction: emotion-laden dialogues are extracted from Malayalam movies,
+following the recipe of the existing movie-based Malayalam SER corpus
+{[}18{]}, and music is removed using Spleeter, an open-source tool for
+removing music from audio files. This stream is kept for
+emotion-transfer evaluation and is not used for training. The tertiary
+stream is crowdsourced spontaneous speech collected through a web
+interface on volunteers\textquotesingle{} own devices, similar to
+well-known large collections of emotionally annotated spontaneous speech
+{[}24{]}; it is optional and contingent on resources. Retrieval from
+podcasts is a cost-effective alternative source of emotionally balanced
+spontaneous speech.
+
+\emph{5) Recording Equipment \& Standards}
+
+Scripted sessions are recorded in a quiet room with documented acoustic
+conditions and a fixed distance from the microphone (approximately 30
+cm). Audio is captured at a high sampling rate suitable for studio
+recording (e.g., 44.1/48 kHz), while release copies are down-sampled to
+16 kHz/16-bit WAV for ASR/TTS compatibility, as is usual in comparable
+Indic speech emotion research {[}25{]}. Structured metadata is attached
+to each file: speaker code, session, script ID, emotion, language, and
+parallel-pair direction. All audio files are force-aligned with their
+transcripts, and the metadata fields are encoded in the file names
+(e.g., speaker 07, happy, Malayalam, sentence 042:
+SPK-07\_HAP\_ML\_042.wav).
+
+\emph{6) Annotation Scheme}
+
+Each utterance carries three types of annotation: a categorical emotion
+label; dimensional valence-arousal ratings from at least three
+annotators, as in the Malayalam emotional corpora {[}20{]} and the
+extended valence-arousal-dominance scheme of the Quechua Collao corpus
+{[}22{]}; and an intensity level (high/low), following the layered
+annotation practice of Malayalam text emotion research {[}21{]}. Only
+utterances agreed upon by at least 80\% of the naive listeners are
+included in the released corpus, and inter-annotator agreement is
+reported as Fleiss\textquotesingle{} kappa for the categorical and
+intensity layers and Krippendorff\textquotesingle s alpha for the
+dimensional layers. Annotators are trained on a pilot batch before the
+main annotation, and after the automatic agreement check any remaining
+disagreements are resolved by a senior annotator.
+
+\emph{7) Validation Baseline}
+
+Before release, the corpus undergoes behavioral validation: it is
+presented to a CNN-based speech emotion recognition model, an approach
+already shown to be feasible with about 1.15 hours of Malayalam movie
+speech {[}18{]}, and must reach a minimum balanced accuracy per emotion
+category. This serves two purposes: it verifies that the acted emotions
+are acoustically distinct, and it produces the emotion-preservation
+probe, the SER model that is reused in §3.D.3. Emotions that do not meet
+the threshold trigger revision of their stimulus sentences, not
+corpus-wide re-recording.
+
+\emph{8) Ethics, Consent and Licensing}
+
+All collection is conducted under informed consent, following the
+procedures of comparable emotional speech corpora: consent to recording,
+disclosure of intended use (voice is personal data), and a planned
+de-identified release of the corpus for scientific reuse under a
+permissive research license. Consent materials have been prepared in
+Malayalam and English and are read aloud in Malayalam to participants on
+request. Participants may withdraw at any time before public release;
+recordings already included in a released version cannot be withdrawn,
+and this is stated explicitly. For any extension involving
+mental-health-adjacent screening (e.g., depression scales), a carefully
+considered procedure is followed, with the ethical handling modeled on
+that of IIITSaint-EmoMDB {[}20{]}, which combined a deliberately
+constructed corpus with self-reported depression screening. The final
+release is accompanied by a datasheet documenting motivation,
+composition, collection process, annotation, validation, ethical
+considerations, known limitations, and intended uses.
+
+\emph{9) Corpus Specification Summary}
+
+The corpus is the main contribution of this thesis, so the specification
+given in §3.B.1-3.B.8 is summarized in Table III.
+
+\textbf{TABLE III. CORPUS SPECIFICATION SUMMARY}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule()
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Attribute}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Specification}
+\end{minipage} \\
+\midrule()
+\endhead
+\textbf{Size} & \textasciitilde600-1,000 parallel utterances per
+language (\textasciitilde45-60 min audio per language) in the pilot;
+scales via more speakers or template expansion if needed (§3.B.3) \\
+\textbf{Speakers} & 4-6 bilingual speakers, gender-balanced (§3.B.3) \\
+\textbf{Recording conditions} & Quiet room, \textasciitilde30 cm mic
+distance; 44.1/48 kHz capture, downsampled to 16 kHz/16-bit WAV for
+release (§3.B.5) \\
+\textbf{Annotation} & Categorical emotion label, valence-arousal ratings
+(≥3 annotators), intensity level; Fleiss\textquotesingle{} kappa
+(categorical/intensity) and Krippendorff\textquotesingle s alpha
+(dimensional) reported (§3.B.6) \\
+\textbf{Train/dev/test split} & Dev split used for read/write policy
+tuning (§3.C.6); held-out test set reserved for evaluation, further
+split into acted and naturalistic subsets (§3.D.5) \\
+\textbf{License} & Permissive research license; de-identified release
+for non-commercial scientific reuse (§3.B.8) \\
+\textbf{Availability} & Released with a datasheet documenting
+motivation, composition, collection, annotation, validation, ethics,
+limitations, and intended uses (§3.B.8) \\
+\textbf{Quality statistics} & Behavioral validation via CNN-based SER
+baseline; must exceed a minimum per-category balanced accuracy before
+release (§3.B.7) \\
+\bottomrule()
+\end{longtable}
+
+\emph{\textbf{C. System Architecture: Streaming Bidirectional
+Malayalam-English S2ST with Emotion Transfer}}
+
+This section describes the design of a streaming, bidirectional
+Malayalam-English S2ST system with emotion transfer.
+
+\emph{1) Architectural Rationale}
+
+The system is based on a cascaded streaming architecture rather than an
+end-to-end unit-based architecture. Although the end-to-end approach has
+been demonstrated for Indic languages and offers the long-term benefit
+of prosody transport, it requires parallel unit-level data and training
+compute that are unavailable for emotional Malayalam. Cascades are also
+the practical favorite for simultaneous systems, and they allow existing
+Malayalam resources, such as prompt-tuned ASR, IndicTrans2, and
+transfer-learned Tacotron2/WaveGlow, to be used directly without
+modification, with every stage remaining fully inspectable. The emotion
+module is added to this cascade. The architecture is shown in Fig.
+1.\includegraphics[width=3.125in,height=3.35417in]{vertopal_57a11cc44927442a9e1d2744c3028068/media/image1.png}
+
+Fig. 1. System architecture: streaming bidirectional Malayalam-English
+S2ST pipeline with emotion transfer, shown for both directions:
+Malayalam→English (Malayalam speech → Malayalam ASR → IndicTrans2 →
+English expressive TTS) and English→Malayalam (English speech → English
+ASR → IndicTrans2 → Malayalam expressive TTS).
+
+Table IV makes the input, process, and output of each module explicit
+for both translation directions before the per-module descriptions that
+follow.
+
+\textbf{TABLE IV. MODULE INPUT-PROCESS-OUTPUT SUMMARY}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2501}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule()
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Module}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Input}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Process}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Output}
+\end{minipage} \\
+\midrule()
+\endhead
+\textbf{Streaming ASR (Mal→Eng)} & Live Malayalam speech & Prompt-tuned
+Whisper / streaming RNN-T ASR & Partial Malayalam transcript \\
+\textbf{Streaming ASR (Eng→Mal)} & Live English speech & Whisper-based
+streaming ASR & Partial English transcript \\
+\textbf{Segmentation + streaming MT} & Partial ASR transcript & Direct
+segmentation; IndicTrans2 with read/write policy & Stable translated
+text segment \\
+\textbf{Incremental expressive TTS} & Partial translated text + emotion
+conditioning vector & Incremental synthesis (Tacotron2/WaveGlow or
+English TTS) & Streamed target-language speech with emotion-conditioned
+prosody \\
+\textbf{Emotion module} & Source utterance audio and prosody & SER probe
++ cross-lingual emotion embedding extraction & Emotion label,
+confidence, and TTS conditioning vector \\
+\bottomrule()
+\end{longtable}
+
+\emph{2) Streaming ASR}
+
+The Malayalam ASR component is initialized from a prompt-tuned Whisper
+model, which reduces the Malayalam WER {[}26{]}, and/or from an
+IndicVoices-trained model {[}16{]}; subword tokenization is used
+throughout because of the morphological complexity of Malayalam. For
+true streaming, the use of a streaming ASR architecture such as RNN-T
+will be investigated, initialized or adapted from existing Malayalam
+speech resources (a non-trivial step for Whisper, whose Transformer
+architecture is not natively streaming), with forced finalization at
+pauses applied in the spirit of {[}27{]}, where a model trained offline
+was used in streaming tests. The prompt-tuned Whisper model is retained
+as the offline benchmark for comparison. The English direction uses a
+Whisper backbone as the offline baseline, and streaming variants are
+explored using standard English decoding. Partial hypotheses are passed
+to the segmentation stage as soon as they become stable in the ASR.
+
+\emph{3) Segmentation and Streaming MT}
+
+A segmentation model placed between ASR and MT allows the translation
+module to receive complete, stable units without waiting for the end of
+the utterance, which is the typical low-latency cascade design. The MT
+stage fine-tunes IndicTrans2 {[}28{]}, which already covers
+Malayalam-English in both directions, on the parallel corpus of §3.B. A
+prefix-to-prefix read/write policy is then applied, with REINA as the
+default because of its better latency-quality trade-off and an
+augmented-memory streaming policy as the alternative if policy
+instability is observed. MT-stage latency is reported using the standard
+stream-level measures: average lagging, differentiable average lagging,
+and average proportion {[}6{]}.
+
+\emph{4) Incremental Expressive TTS}
+
+The TTS stage operates on partial translated text. Incremental synthesis
+provides near-O(1) first-utterance latency {[}6{]}, and pseudo-lookahead
+{[}29{]} and duration scaling {[}30{]} provide the 0.2-0.5s delay
+reduction consistently reported in the literature. For English output,
+the same incremental framework is used with an English voice. The stage
+receives a conditioning vector from the emotion module (§3.C.5), and
+prosody (pitch contour, speaking rate, and pause structure) is an
+important channel for conveying the source emotion in the output,
+alongside cues not directly manipulated by this module, such as voice
+quality and articulation.
+
+\emph{5) Emotion Module}
+
+The central novelty of the thesis is the emotion module, a cross-lingual
+module that transfers emotion from the source language to the target
+language, in both directions, by combining a source prosodic
+representation, target categorical emotion conditioning, and incremental
+target-language TTS. Existing methods such as METTS, iEmoTTS, and
+DiCLET-TTS are not novel in themselves, but they inform the design
+decisions of this newly designed module, which are described next. The
+reference design for cross-lingual transfer is diffusion-based, as
+presented in DiCLET-TTS {[}11{]}, since no parallel emotional data exist
+for the English↔Malayalam cross-lingual task. If this route does not
+work, a prosody predictor is retained as an alternative.
+
+The emotion module is expected to interact adversely with the streaming
+controller, since both segmentation and expressivity affect pausing and
+speaking rate; for this reason, the only published system that combined
+the two required a dedicated redesign. The evaluation plan (§3.D.5)
+therefore includes deliberate ablations that isolate emotion and latency
+so that their interaction can be measured and quantified.
+
+\emph{6) Training Procedure}
+
+Training proceeds in two stages. In the first stage, each component of
+the cascade is trained or fine-tuned independently: ASR on existing
+Malayalam speech data and the neutral subset of the corpus; MT on the
+parallel text of the corpus; and TTS on the corpus together with
+transfer-learning data from higher-resource languages. In the second
+stage, the emotion module is trained on the emotional parallels in the
+corpus, predicting target-language prosody from source prosody and the
+emotion label; the full cascade is then assembled, and the segmentation
+model and read/write policy are fine-tuned on the dev split for the
+desired latency-quality balance. Finally, the emotion module is
+fine-tuned jointly with the TTS stage while the SER probe is kept frozen
+to prevent reward hacking on the evaluation metric.
+
+\emph{7) Bidirectional Configuration}
+
+The system operates in both directions, and the direction is switched by
+interchanging the roles of the ASR and TTS components. Malayalam→English
+pairs a strong Malayalam ASR with English incremental TTS, with emotion
+transferred from Malayalam prosody to English speech. English→Malayalam
+employs standard English ASR and the Malayalam Tacotron2/WaveGlow voice,
+with emotion transferred to Malayalam speech. This direction is expected
+to be more difficult because the Malayalam TTS is single-voice and
+resource-poor compared with English synthesis; results are therefore
+reported separately for each direction rather than averaged.
+
+\emph{\textbf{D. Evaluation Protocol}}
+
+\emph{1) Latency}
+
+System-level latency is reported using the metrics defined for
+simultaneous S2ST systems with incremental components {[}31{]}, namely
+Ear-Voice Span and speaking latency. MT-stage latency is also reported,
+using average proportion, average lagging, and differentiable average
+lagging. Each latency figure is reported separately for each direction
+and each emotion condition, because emotional speech (particularly anger
+and sadness) affects speaking rate and therefore latency {[}32{]}.
+
+\emph{2) Translation Quality}
+
+Translation quality is assessed using BLEU and COMET on the held-out
+parallel test set, together with human adequacy and fluency ratings
+(mean opinion scores) from bilingual annotators. Quality is reported
+separately from latency: the offline cascade serves as the upper bound
+on quality, and the quality cost of the streaming configuration is
+calculated relative to that bound.
+
+\emph{3) Emotion Preservation}
+
+The emotion-preservation measures (balanced-accuracy ratio,
+emotion-preservation rate, Cohen\textquotesingle s kappa between source
+and target SER predictions, and valence-arousal similarity) were
+selected for the S2ST protocol because they are based on SER predictions
+rather than on embedding similarity, which is known to over-report
+preservation {[}13{]}. The automatic probe is the corpus-trained SER
+model, which is applied to both source and synthesized target speech.
+The automatic metrics are complemented by subjective assessment: an
+emotion-similarity MOS (1-5) between source and target, and a pairwise
+ranking test for emotion-intensity control. Each emotion measure is
+reported for each emotion category and each direction, relative to the
+no-emotion condition.
+
+\emph{4) Speech Quality}
+
+Following standard practice in expressive TTS evaluation {[}33{]},
+speech quality is evaluated using naturalness MOS and
+speaker-consistency MOS. Because the Malayalam TTS is a single,
+transfer-learned voice, the quality of the Malayalam output is reported
+explicitly, and accent and pronunciation quality are not taken for
+granted. Any degradation due to emotion conditioning (e.g., distorted
+anger phonation) is noted as a limitation.
+
+\emph{5) Baselines and Ablations}
+
+Three comparison systems are used. The offline non-streaming cascade
+(without segmentation and incremental decoding) provides a quality
+benchmark and anchors the latency-quality curve. The streaming cascade
+without the emotion module isolates the contribution of the emotion
+module to emotion preservation and speech quality. If compute allows, a
+unit-based end-to-end (S2UT) system is included to place the cascade
+relative to the end-to-end family. Further, because acted emotions are
+known to differ from spontaneous ones in expressive properties and
+inter-annotator agreement, the held-out test set is split into acted and
+naturalistic subsets, and all metrics are reported separately for each.
+Every configuration is evaluated on the full set of metrics, giving a
+complete factorial design: offline vs. streaming, with vs. without
+emotion, Mal-to-Eng vs. Eng-to-Mal, and acted vs. naturalistic.
+
+\emph{6) Experimental Design Summary}
+
+The experimental design is systematic: the corpus is fixed as a shared
+evaluation resource; the independent variables are the streaming mode,
+the presence of the emotion module, the translation direction, and the
+type of test set (acted vs. naturalistic); and the dependent variables
+are the latency, quality, and emotion-preservation metrics of
+§3.D.1-3.D.3. Configurations are compared statistically on the held-out
+test set using paired tests, with results reported per emotion category.
+A previous study of expressive S2ST systems {[}13{]} found anger and
+neutral to be the hardest and easiest emotion categories, respectively,
+and results are therefore examined per category.
+
+\emph{\textbf{E. Summary of Design Decisions}}
+
+In summary, the corpus (§3.B) is a six-emotion, bilingual, parallel,
+multiply-annotated resource with a validated SER baseline. The system
+(§3.C) is a streaming cascade of proven Malayalam components combined
+with one novel emotion-transfer module, specified for both directions
+and trained in two stages. The evaluation (§3.D) separates latency,
+fidelity, and emotion preservation, uses an SER-based protocol on an
+Indic language pair for the first time, and isolates the contribution of
+the emotion module through ablation. Together, these decisions form a
+repeatable approach, each part of which can be developed from public
+resources and the corpus presented in this thesis.
+
+\textbf{\textsc{IV. Conclusion}}
+
+This paper reviewed four strands of research (speech-to-speech
+translation, low-latency simultaneous translation, cross-lingual emotion
+transfer, and Malayalam language-technology resources) and found that
+their intersection remains largely unexplored. To the best of the
+author\textquotesingle s knowledge, no published system, dataset, or
+evaluation protocol provides low-latency, emotion-preserving,
+bidirectional speech-to-speech translation between Malayalam and
+English. The review showed that the best open S2ST systems do not
+support Malayalam speech output, that streaming and emotion-transfer
+methods have been validated almost exclusively on high-resource
+languages, and that Malayalam ASR, MT, and TTS components exist but have
+not been integrated and lack an emotional parallel corpus.
+
+To address this gap, a three-part methodology was proposed: a parallel,
+emotion-annotated Malayalam-English speech corpus with a validated SER
+baseline; a streaming, bidirectional cascaded S2ST system that reuses
+mature Malayalam components and adds a cross-lingual emotion-transfer
+module at the synthesis stage; and an evaluation protocol that separates
+latency, translation fidelity, and emotion preservation using SER-based
+measures and ablations. The cascaded design was chosen for its resource
+realism, inspectability, and applicability in both directions.
+
+The main anticipated limitations are the modest scale of the planned
+corpus, the single-voice and resource-poor Malayalam TTS, and the
+expected interaction between emotion conditioning and streaming control.
+Future work will carry out the phased plan in Table II, release the
+corpus with its datasheet, and evaluate the full factorial of
+configurations in both translation directions. If successful, the
+framework can serve as a repeatable template for expressive speech
+translation in other under-resourced language pairs.
+
+\textbf{\textsc{References}}
+
+{[}1{]} Y. Jia et al., "Direct speech-to-speech translation with a
+sequence-to-sequence model," in Proc. Interspeech 2019, Graz, Austria,
+Sep. 2019, pp. 1123-1127.
+
+{[}2{]} Seamless Communication et al., "SeamlessM4T-Massively
+Multilingual \& Multimodal Machine Translation," arXiv preprint
+arXiv:2308.11596, 2023.
+
+{[}3{]} N. Sethiya, S. Nair, P. Walia, and C. Maurya, "Indic-ST: A
+large-scale multilingual corpus for low-resource speech-to-text
+translation," ACM Trans. Asian Low-Resour. Lang. Inf. Process., 2025.
+
+{[}4{]} S. Shah, K. R. Saxena, K. M. Bharadwaj, S. Adavanne, and N.
+Adiga, "IndicST: Indian multilingual translation corpus for evaluating
+speech large language models," in Proc. IEEE Int. Conf. Acoust. Speech
+Signal Process. (ICASSP), 2025.
+
+{[}5{]} A. K. Sunny et al., "A novel approach to Malayalam
+speech-to-text and text-to-English translation," Int. J. Sci. Res. Eng.
+Manag. (IJSREM), vol. 8, no. 5, May 2024.
+
+{[}6{]} M. Ma, B. Zheng, K. Liu, et al., "Incremental text-to-speech
+synthesis with prefix-to-prefix framework," in Findings Assoc. Comput.
+Linguist.: EMNLP 2020, 2020, doi: 10.18653/v1/2020.findings-emnlp.346.
+
+{[}7{]} R. Fukuda et al., "Simultaneous speech-to-speech translation
+system with neural incremental ASR, MT, and TTS," in Proc. 18th Int.
+Conf. Spoken Lang. Transl. (IWSLT), Bangkok, Thailand, Aug. 2021.
+
+{[}8{]} S. Jamaluddin, "Development of end-to-end speech translation
+models for Indian languages," in Proc. 19th Conf. Eur. Chapter Assoc.
+Comput. Linguist. (EACL), 2026.
+
+{[}9{]} J. Duret, B. O\textquotesingle Brien, Y. Estève, and T.
+Parcollet, "Enhancing expressivity transfer in textless speech-to-speech
+translation," in Proc. 12th Speech Synthesis Workshop (SSW12), 2023.
+
+{[}10{]} X. Zhu, Y. Lei, T. Li et al., "METTS: Multilingual emotional
+text-to-speech by cross-speaker and cross-lingual emotion transfer,"
+IEEE/ACM Trans. Audio Speech Lang. Process., vol. 32, 2024.
+
+{[}11{]} T. Li et al., "DiCLET-TTS: Diffusion model based cross-lingual
+emotion transfer for text-to-speech synthesis - a study between English
+and Mandarin," IEEE/ACM Trans. Audio Speech Lang. Process., vol. 31, pp.
+3418-3430, 2023.
+
+{[}12{]} G. Zhang et al., "iEmoTTS: Toward robust cross-speaker emotion
+transfer and control for speech synthesis based on disentanglement
+between prosody and timbre," IEEE/ACM Trans. Audio Speech Lang.
+Process., vol. 31, pp. 1693-1705, 2023.
+
+{[}13{]} B. T. Atmaja, T. Shirai, and S. Sakti, "Measuring emotion
+preservation in expressive speech-to-speech translation," presented at
+O-COCOSDA, Nov. 2025.
+
+{[}14{]} S. Sani, S. Gangashetty, S. K., and A. K. Dubey,
+"Emotion-semantic-aware neural machine translation between Indo-Aryan
+and Dravidian languages via transfer learning," arXiv preprint, Jan.
+2026.
+
+{[}15{]} K. R. Lekshmi, V. S. Jithesh, and E. Sherly, "Malayalam speech
+corpus: Design and development for Dravidian language speech research,"
+in Proc. 5th Workshop Indian Lang. Data: Resour. Eval. (WILDRE5),
+Marseille, France, May 2020.
+
+{[}16{]} K. Manohar et al., "Syllable subword tokens for open vocabulary
+speech recognition in Malayalam," arXiv preprint arXiv:2301.06736, Jan.
+2023.
+
+{[}17{]} A. B. Mathew, A. S. Kumar, F. K. Dominic, and J. Mathew,
+"Malayalam TTS using Tacotron2, WaveGlow and transfer learning," in
+Proc. Annu. Int. Conf. Emerging Res. Areas (AICERA) / Int. Conf. Intell.
+Syst. (ICIS), 2023.
+
+{[}18{]} V. K. Muneer, R. K. Thandil, and M. B. K. P., "Convolutional
+neural network-based automatic speech emotion recognition system for
+Malayalam," Indian J. Sci. Technol., Dec. 2023.
+
+{[}19{]} T. M. Rajisha, A. P. Sunija, and K. S. Riyas, "Performance
+analysis of Malayalam language speech emotion recognition system using
+ANN/SVM," Procedia Technol., vol. 24, pp. 1070-1077, 2016.
+
+{[}20{]} C. Thomas, G. Vats, A. Johnson, A. George et al.,
+"IIITSaint-EmoMDB: Carefully curated Malayalam speech corpus with
+emotion and self-reported depression ratings," in Proc. 27th Conf.
+Oriental COCOSDA, 2024.
+
+{[}21{]} R. Jayakrishnan, G. N. Gopal, and M. S. Santhikrishna,
+"Multi-class emotion detection and annotation in Malayalam novels," in
+Proc. Int. Conf. Comput. Commun. Inform. (ICCCI), Coimbatore, India,
+Jan. 2018, pp. 1-5.
+
+{[}22{]} R. Y. G. Paccotacya-Yanque et al., "A speech corpus of Quechua
+Collao for automatic dimensional emotion recognition," Sci. Data, vol.
+9, no. 1, 2022.
+
+{[}23{]} S. Al-Azani and E. M. El-Alfy, "A review and critical analysis
+of multimodal datasets for emotional AI," Artif. Intell. Rev., 2025.
+
+{[}24{]} J. Smith, A. Tsiartas, V. Wagner, E. Shriberg, and N. Bassiou,
+"Crowdsourcing emotional speech," in Proc. IEEE Int. Conf. Acoust.
+Speech Signal Process. (ICASSP), Calgary, Canada, Apr. 2018, pp.
+5174-5178.
+
+{[}25{]} A. Milton, S. S. Roy, and S. T. Selvi, "SVM scheme for speech
+emotion recognition using MFCC feature," Int. J. Comput. Appl., vol. 69,
+no. 22, pp. 34-39, 2013.
+
+{[}26{]} K. Tripathi, R. Gothi, and P. Wasnik, "Enhancing
+Whisper\textquotesingle s accuracy and speed for Indian languages
+through prompt-tuning and tokenization," in Proc. IEEE Int. Conf.
+Acoust. Speech Signal Process. (ICASSP), 2025.
+
+{[}27{]} T. N. Sainath et al., "Towards fast and accurate streaming
+end-to-end ASR," in Proc. IEEE Int. Conf. Acoust. Speech Signal Process.
+(ICASSP), Barcelona, Spain, May 2020, pp. 6059-6063.
+
+{[}28{]} J. Gala et al. (AI4Bharat), "IndicTrans2: Towards high-quality
+and accessible machine translation models for all 22 scheduled Indian
+languages," Trans. Mach. Learn. Res., 2024.
+
+{[}29{]} T. Saeki et al., "Incremental text-to-speech synthesis using
+pseudo lookahead with large pretrained language model," IEEE Signal
+Process. Lett., vol. 28, pp. 857-861, 2021.
+
+{[}30{]} D. Liu, C. Wang, H. Gong, X. Ma, Y. Tang, and J. Pino, "From
+start to finish: Latency reduction strategies for incremental speech
+synthesis in simultaneous speech-to-speech translation," in Proc.
+Interspeech 2022, Incheon, Korea, Sep. 2022.
+
+{[}31{]} R. Zheng et al., "Fluent and low-latency simultaneous
+speech-to-speech translation with self-adaptive training," arXiv
+preprint arXiv:2010.10048, Oct. 2020.
+
+{[}32{]} M. Abdelwahab and C. Busso, "Evaluation of syllable rate
+estimation in expressive speech and its contribution to emotion
+recognition," in Proc. IEEE Spoken Lang. Technol. Workshop (SLT), South
+Lake Tahoe, NV, USA, Dec. 2014, pp. 472-477.
+
+{[}33{]} A. Triantafyllopoulos et al., "An overview of affective speech
+synthesis and conversion in the deep learning era," Proc. IEEE, vol.
+111, no. 10, pp. 1198-1232, Oct. 2023.
+
+{[}34{]} P. S. Varadhan, A. Sankar, G. V. S. Raju, et al., "Rasa:
+Building expressive speech synthesis systems for Indian languages in
+low-resource settings," arXiv preprint arXiv:2407.14056, 2024.
+
+{[}35{]} A. Sankar, S. Jain, N. Narasimhan, et al., "Towards building
+large scale datasets and state-of-the-art automatic speech translation
+systems for 14 Indian languages," arXiv preprint arXiv:2411.04699, 2024.
+
+\end{document}
