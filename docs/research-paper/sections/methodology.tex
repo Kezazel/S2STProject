@@ -1,0 +1,204 @@
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Overview and Research Design}
+
+The methodology pairs a newly constructed parallel emotional speech corpus with a streaming S2ST cascade refined across iterative prototypes. The corpus (Section~\ref{sec:corpus}) supports machine translation fine-tuning, calibration of emotion-transfer parameters, and held-out evaluation. The translation pipeline (Section~\ref{sec:architecture}) replaces commercial cloud APIs—which introduce network jitter, rate limits, and opaque processing—with open-weight models running locally across two graphics processing units (GPUs).
+
+Four engineering principles govern the design:
+\begin{enumerate}
+    \item \textbf{Openness and resource realism:} All components use publicly released weights and execute on modest dual-GPU hardware.
+    \item \textbf{Syntactic and temporal alignment:} Translation is triggered only upon clause completion, whereas emotional state is tracked continuously over a rolling audio window.
+    \item \textbf{Speaker-invariant emotion modeling:} Emotion is quantified as a normalized deviation from each speaker's neutral vocal baseline rather than raw acoustic values.
+    \item \textbf{Component inspectability:} Every stage in the cascade can be independently benchmarked, ablated, or replaced.
+\end{enumerate}
+
+The primary scientific contributions reside in the parallel corpus, the clause-aware streaming and emotion-transfer architecture, and the evaluation protocol, while leveraging pretrained recognition, translation, and synthesis models as modular building blocks. Table~\ref{tab:phases} outlines the seven-phase research workflow. System prototyping (Phases~4--6) has been established using pretrained models, while corpus-driven fine-tuning and full evaluation await the completion of Phases~1--3.
+
+\begin{table}[htbp]
+\centering
+\caption{Phased Research Workflow}
+\label{tab:phases}
+\begin{tabularx}{\columnwidth}{l >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Phase} & \textbf{Description} \\
+\midrule
+\textbf{Phase 1} & Parallel emotional corpus scripting and audio collection \\
+\textbf{Phase 2} & Multi-annotator labeling, agreement filtering, and validation \\
+\textbf{Phase 3} & Baseline SER training and neutral acoustic calibration \\
+\textbf{Phase 4} & Integration of open-weight ASR, MT, and TTS modules \\
+\textbf{Phase 5} & Clause-boundary segmentation and streaming stabilization \\
+\textbf{Phase 6} & Neutral-anchored emotion bridge and prosody-guided TTS \\
+\textbf{Phase 7} & Comprehensive quantitative and subjective evaluation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The Parallel Emotional Malayalam--English Corpus}
+\label{sec:corpus}
+
+\subsubsection{Rationale and Design Targets}
+The corpus serves both as the training foundation for domain adaptation and as a citable benchmark providing held-out test sets for every metric in Section~\ref{sec:evaluation}, directly resolving the resource bottleneck identified in Section~\ref{sec:lit_review}-D. Its construction adapts the methodology of the Quechua Collao dimensional emotion corpus~\cite{paccotacya2022}—combining emotion-prompted scripting, orthographic transcription, and joint categorical and dimensional annotation—aligned with best practices in multimodal affective dataset design~\cite{alazani2025}.
+
+Two structural properties define the dataset: \emph{strict parallelism}, ensuring every Malayalam utterance has a semantically matched English counterpart to enable both interlingual emotion preservation and translingual transfer evaluation; and \emph{dimensional completeness}, pairing discrete emotion labels with continuous valence--arousal ratings so subtle shifts in affective intensity are captured even within the same emotion category.
+
+\subsubsection{Emotion Taxonomy and Stimuli}
+The corpus adopts six Ekman-derived categories: \emph{happy}, \emph{sad}, \emph{angry}, \emph{fear}, \emph{surprise}, and \emph{neutral}. This taxonomy spans the four quadrants of the valence--arousal space while remaining reliable for speakers to enact, and aligns closely with existing seven-class Malayalam SER schemes. Stimulus sentences are concise (5--10 words), culturally neutral to avoid idiom-induced translation distortion, and natural in both languages. Stimuli are created in two stages: 60 seed sentences (10 per emotion) are authored in Malayalam and back-translated with English verification, followed by 40--50 template-expanded sentences per emotion per speaker. Emotion categories failing the inter-annotator agreement threshold (Section~\ref{sec:corpus}-6) undergo prompt revision and re-piloting.
+
+\subsubsection{Speakers and Scale}
+The target pilot release comprises 600--1,000 parallel utterances per language (6 emotions $\times$ 4--6 gender-balanced bilingual speakers $\times$ 25--30 utterances per emotion), yielding approximately 45--60 minutes of speech per language. Prior Malayalam SER work confirms that CNN-based emotion classifiers can be trained effectively on roughly 1.15 hours of speech~\cite{muneer2023}, and the proposed emotion bridge operates via low-dimensional conditioning rather than bulk parallel audio. Rather than serving as a from-scratch acoustic training set, this corpus provides targeted fine-tuning and evaluation data to complement existing 250-hour Malayalam ASR corpora~\cite{lekshmi2020} and large text translation datasets. If pilot behavioral validation (Section~\ref{sec:corpus}-7) falls below target accuracy, the dataset scales systematically by recruiting additional crowdsourced speakers or expanding stimulus templates without repeating the initial pilot.
+
+\subsubsection{Collection Protocol}
+Data collection integrates three complementary streams:
+\begin{itemize}
+    \item \textbf{Primary stream (scripted acted speech):} Bilingual speakers record matched Malayalam and English prompts, providing exact semantic and emotional parallelism unavailable in existing resources.
+    \item \textbf{Secondary stream (naturalistic movie extraction):} Emotionally expressive dialogues are extracted from Malayalam films following established cinema-corpus protocols~\cite{muneer2023}, with background music separated via Spleeter. This stream is reserved strictly for naturalistic evaluation and excluded from training.
+    \item \textbf{Tertiary stream (spontaneous speech):} Contingent on resources, spontaneous emotional speech is gathered via a browser-based crowdsourcing interface~\cite{smith2018} or curated from public Malayalam podcasts to evaluate unscripted prosody.
+\end{itemize}
+
+\subsubsection{Recording Equipment and Standards}
+Scripted recordings take place in a quiet, acoustically documented room at a fixed microphone distance of approximately 30~cm. Raw audio is captured at studio resolution (44.1 or 48~kHz) and downsampled to 16~kHz, 16-bit mono PCM WAV for ASR/TTS compatibility, following standard Indic speech processing conventions~\cite{milton2013}. Each file is forced-aligned to its transcript and encoded with structured metadata in both JSON sidecars and filenames (e.g., speaker~07, happy, Malayalam, utterance~042: \texttt{SPK-07\_HAP\_ML\_042.wav}).
+
+\subsubsection{Annotation Scheme}
+Each utterance receives three annotation layers: (1) a discrete categorical label; (2) continuous valence--arousal ratings from at least three annotators, extending the multi-annotator protocol of IIITSaint-EmoMDB~\cite{thomas2024} and Quechua Collao~\cite{paccotacya2022}; and (3) a binary intensity rating (\emph{high}/\emph{low}), following layered Malayalam affective annotation practices~\cite{jayakrishnan2018}. Utterances require at least 80\% majority agreement among naive listeners for inclusion. Inter-annotator reliability is reported using Fleiss' $\kappa$ for categorical and intensity labels and Krippendorff's $\alpha$ for dimensional ratings. Annotators complete a calibrated pilot batch prior to full labeling, with residual edge-case disagreements adjudicated by a senior annotator.
+
+\subsubsection{Validation Baseline}
+Prior to public release, the dataset undergoes behavioral validation using a CNN-based SER classifier modeled on Muneer et al.~\cite{muneer2023}. The classifier must exceed a minimum per-category balanced accuracy threshold, confirming that enacted emotions are acoustically separable. This trained classifier is subsequently frozen and reused as the automatic emotion-preservation probe in Section~\ref{sec:evaluation}-C. Categories failing the threshold trigger targeted stimulus revision rather than full corpus re-recording.
+
+\subsubsection{Ethics, Consent, and Licensing}
+All recordings follow institutional ethical guidelines with written and verbal informed consent in both Malayalam and English, explicitly disclosing that voice constitutes biometric personal data and detailing the planned de-identified scientific release under a permissive research license. Participants may withdraw their data at any point prior to public release. Should optional mental-health-adjacent screening (e.g., self-reported mood scales) be included, ethical safeguards follow the protocol of IIITSaint-EmoMDB~\cite{thomas2024}. The released corpus will be accompanied by a comprehensive datasheet documenting motivation, speaker demographics, collection procedures, annotation reliability, validation benchmarks, and known limitations.
+
+\subsubsection{Corpus Specification Summary}
+Table~\ref{tab:corpus_spec} summarizes the technical specifications of the proposed corpus.
+
+\begin{table}[htbp]
+\centering
+\caption{Corpus Specification Summary}
+\label{tab:corpus_spec}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Attribute} & \textbf{Specification} \\
+\midrule
+\textbf{Size} & $\sim$600--1,000 parallel utterances/language ($\sim$45--60~min/language) in pilot; scalable via speaker/template expansion \\
+\textbf{Speakers} & 4--6 bilingual speakers, gender-balanced \\
+\textbf{Audio Format} & Quiet room, $\sim$30~cm mic distance; 44.1/48~kHz capture, 16~kHz/16-bit WAV release \\
+\textbf{Annotations} & Categorical label, valence--arousal ($\ge 3$ raters), binary intensity; Fleiss' $\kappa$ \& Krippendorff's $\alpha$ reported \\
+\textbf{Data Splits} & Dev split for read/write policy tuning; held-out test split partitioned into acted and naturalistic subsets \\
+\textbf{Licensing} & De-identified release under a permissive non-commercial research license \\
+\textbf{Documentation} & Full datasheet covering collection, annotation, validation, ethics, and limitations \\
+\textbf{Quality Gate} & CNN-based SER baseline must surpass minimum per-class balanced accuracy prior to release \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{System Architecture: Streaming Bidirectional S2ST with Emotion Transfer}
+\label{sec:architecture}
+
+\subsubsection{Architectural Rationale}
+A modular cascade was selected over a direct end-to-end architecture because textless models require large-scale parallel emotional speech that does not exist for Malayalam, whereas a cascade reuses strong pretrained components and permits stage-by-stage latency and error analysis. In early single-GPU prototypes, concurrent execution of ASR, emotion extraction, MT, and TTS caused severe VRAM contention and compute stalls. Workload execution is therefore partitioned across two GPUs: \textbf{GPU~0 (Listener)} runs streaming ASR, clause segmentation, and continuous emotion analysis, while \textbf{GPU~1 (Responder)} executes machine translation and prosody-guided speech synthesis. Only finalized clause text and a compact vector of normalized emotion parameters traverse the inter-GPU boundary. Fig.~\ref{fig:arch} illustrates the dual-GPU architecture, and Table~\ref{tab:modules} summarizes module inputs, processes, and outputs.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=6mm and 6mm,
+    every node/.style={font=\scriptsize},
+    box/.style={draw, rounded corners=2pt, align=center, text width=3.4cm, minimum height=8.5mm, fill=white}
+]
+\node[box] (in) {Source Speech Stream};
+\node[box, below left=7mm and -14mm of in] (asr) {Streaming ASR\\(Indic-Transcribe-Flex)};
+\node[box, below=of asr] (seg) {Clause Segmentation\\(Prosodic + Lexical Cues)};
+\node[box, below right=7mm and -14mm of in] (emo) {Emotion Analysis\\(2~s Rolling Window)};
+\node[box, below=of emo] (br) {Neutral-Anchored\\Emotion Bridge};
+\node[box, below=of seg] (mt) {Machine Translation\\(IndicTrans2 / Indic-Translate)};
+\node[box] (tts) at (mt -| br) {Prosody-Guided TTS\\(IndicF5 / MMS-TTS / Inc. TTS)};
+\node[box, below=of tts] (out) {Target Speech Output};
+
+\draw[-{Stealth[scale=0.8]}] (in.south) -- ++(0,-3mm) -| (asr.north);
+\draw[-{Stealth[scale=0.8]}] (in.south) -- ++(0,-3mm) -| (emo.north);
+\draw[-{Stealth[scale=0.8]}] (asr) -- (seg);
+\draw[-{Stealth[scale=0.8]}] (seg) -- (mt);
+\draw[-{Stealth[scale=0.8]}] (emo) -- (br);
+\draw[-{Stealth[scale=0.8]}] (br) -- (tts);
+\draw[-{Stealth[scale=0.8]}] (mt) -- (tts);
+\draw[-{Stealth[scale=0.8]}] (tts) -- (out);
+\end{tikzpicture}
+\caption{Dual-GPU streaming S2ST system architecture, applied symmetrically in both Malayalam$\rightarrow$English and English$\rightarrow$Malayalam directions.}
+\label{fig:arch}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\caption{Module Input--Process--Output Summary}
+\label{tab:modules}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm}}
+\toprule
+\textbf{Module} & \textbf{Input} & \textbf{Core Process} & \textbf{Output} \\
+\midrule
+\textbf{Speech Recognition} & Live audio stream (including code-switching) & Chunked inference via Indic-Transcribe-Flex with stability hypothesis agreement & Stabilized partial transcript \\
+\textbf{Clause Segmentation} & Partial transcript and energy/pitch contours & Acoustic pause detection (280--450~ms) + finite-verb/clause boundary cues & Syntactically complete clause \\
+\textbf{Machine Translation} & Complete source clause & Clause-level translation via IndicTrans2 or Indic-Translate & Translated target clause \\
+\textbf{Emotion Analysis} & Rolling 2~s audio buffer & Categorical probabilities (emotion2vec+) + acoustic features (eGeMAPS) & Emotion posteriors and prosodic vector \\
+\textbf{Emotion Bridge} & Emotion posteriors and prosodic vector & Z-score normalization against running neutral speaker baseline & Target pitch, energy, rate, and style controls \\
+\textbf{Speech Synthesis} & Translated clause and prosodic controls & IndicF5 / MMS-TTS (Malayalam) or incremental neural TTS (English) & Expressive target speech waveform \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsubsection{Speech Recognition}
+Conversational Malayalam in Kerala frequently embeds English lexical items—often inflected with Malayalam case suffixes—causing monolingual recognizers to fail. The front end employs \textbf{Indic-Transcribe-Flex}~\cite{indictranscribeflex2026}, a multilingual ASR model supporting mixed-script transcription across Indian languages and English, superseding an earlier Whisper-only streaming prototype. Incoming audio is processed in short overlapping chunks with voice activity detection (VAD) filtering silence; candidate tokens are committed to the segmenter only after achieving agreement across consecutive decoding passes. Prompt-tuned Whisper~\cite{tripathi2025} is retained as an offline accuracy benchmark.
+
+\subsubsection{Clause Segmentation and Translation}
+Because Malayalam follows Subject--Object--Verb (SOV) syntax—placing tense, aspect, and negation suffixes on the clause-final verb—fixed-duration chunking forces the translator to hallucinate or misgender/mis-negate incomplete predicates. Instead, the segmenter detects prosodic boundary cues (short energy dips, pitch declination and reset, and inter-word pauses of 280--450~ms) jointly with lexical clause-ending markers such as finite verb morphology. Each finalized clause is dispatched immediately to \textbf{IndicTrans2}~\cite{gala2024} or \textbf{Indic-Translate}~\cite{indictranslate2026}, avoiding full-turn wait times. A learned read/write policy (REINA) governs emission timing, and IndicTrans2 will be fine-tuned on the parallel corpus once collected.
+
+\subsubsection{Emotion Analysis}
+Reliable emotion estimation requires sufficient temporal context without incurring utterance-level latency. The system maintains a causal 2-second rolling audio buffer (requiring zero future lookahead) analyzed along two parallel branches: \textbf{emotion2vec+}~\cite{ma2024} predicts posterior probabilities across the six target emotion classes, while \textbf{openSMILE} extracts low-level acoustic descriptors from the \textbf{eGeMAPS} parameter set~\cite{eyben2016} (fundamental frequency $F_0$, intensity, spectral flux, and syllable rate).
+
+\subsubsection{Neutral-Anchored Emotion Bridge}
+Conditioning a target synthesizer directly on raw source acoustics risks transferring source-language phonetic accent and misclassifying speakers with naturally high baseline pitch or speaking rate as fearful or excited. To decouple emotion from speaker identity, the emotion bridge maintains an exponentially weighted moving estimate of each speaker's neutral pitch, energy, and speaking rate ($\boldsymbol{\mu}_{\mathrm{neut}}(t), \boldsymbol{\sigma}_{\mathrm{neut}}(t)$), updated exclusively during frames classified as neutral with high confidence. Instantaneous emotional expression is encoded as the standardized deviation vector:
+\begin{equation}
+\Delta\mathbf{p}(t) = \frac{\mathbf{x}(t) - \boldsymbol{\mu}_{\mathrm{neut}}(t)}{\boldsymbol{\sigma}_{\mathrm{neut}}(t) + \epsilon},
+\end{equation}
+where $\mathbf{x}(t)$ denotes the current eGeMAPS feature vector and $\epsilon$ is a small numerical stability constant. A lightweight projection network maps $\Delta\mathbf{p}(t)$ and the emotion2vec+ probability distribution onto target-language prosodic controls (pitch shift, energy scaling, duration ratio, and discrete style tokens).
+
+\subsubsection{Emotion-Guided Speech Synthesis}
+For English-to-Malayalam output, \textbf{IndicF5}~\cite{indicf5_2025} serves as the primary synthesizer: the emotion bridge selects an emotion-matched reference prompt from a curated speaker bank and modulates target speaking duration~\cite{liu2022} and $F_0$ contour accordingly. When strict latency budgets are threatened, lightweight \textbf{MMS-TTS}~\cite{pratap2024} acts as a low-latency fallback with parametric prosody scaling. For Malayalam-to-English output, an incremental neural TTS engine consumes incoming translated clauses and prosodic control vectors, cross-fading acoustic segments across clause boundaries.
+
+\subsubsection{Training and Calibration}
+While the current prototype operates with frozen pretrained weights, corpus completion enables three targeted calibration steps: (1) LoRA/full fine-tuning of IndicTrans2 on parallel emotional text pairs; (2) empirical calibration of neutral baseline update thresholds and emotion2vec+ decision boundaries; and (3) supervised training of the emotion-bridge projection layer on aligned source--target emotional pairs. Segmentation pause thresholds and REINA emission parameters are tuned exclusively on the development split, while the evaluation SER probe (Section~\ref{sec:corpus}-7) remains strictly frozen to prevent metric overfitting.
+
+\subsubsection{Bidirectional Operation}
+The architecture is fully symmetric: switching translation direction simply reconfigures the ASR language prompt, translation direction token, and target TTS voice/reference bank. Because expressive Malayalam synthesis has fewer training resources than English TTS, English-to-Malayalam synthesis is anticipated to be the more challenging direction; all experimental results are therefore disaggregated by direction.
+
+\subsection{Evaluation Protocol}
+\label{sec:evaluation}
+
+\subsubsection{Latency}
+End-to-end delay is benchmarked with full model computation included using three complementary metrics: (1) \textbf{First-Packet Latency (FPL)}, measuring elapsed time from the completion of the first source clause to the emission of the first playable target audio packet (target $< 1.0$~s); (2) \textbf{Computation-Aware Average Lagging (CA-AL)}~\cite{ma2020_simul}, quantifying cumulative schedule lag while accounting for GPU inference time; and (3) \textbf{Ear-Voice Span (EVS)} and speaking latency~\cite{zheng2020}, capturing listener-perceived delay across multi-clause turns. Because affective states such as anger and sadness significantly alter articulation rate~\cite{abdelwahab2014}, latency metrics are reported separately by emotion category and translation direction.
+
+\subsubsection{Translation Quality}
+Because Malayalam's agglutinative morphology frequently encodes an entire English prepositional or auxiliary phrase within a single inflected word, surface word-level BLEU underestimates valid lexical variants. Translation fidelity is therefore evaluated primarily via \textbf{chrF++} (designated as the primary metric for English$\rightarrow$Malayalam), alongside \textbf{sacreBLEU} and neural \textbf{COMET} scores, supplemented by bilingual human adequacy and fluency ratings on a 5-point Likert scale. The non-streaming offline cascade serves as the quality ceiling to quantify the exact fidelity cost of simultaneous streaming.
+
+\subsubsection{Emotion Preservation}
+Following Atmaja et al.~\cite{atmaja2025}, emotion retention is measured via classifier-based agreement rather than raw embedding cosine similarity, avoiding over-optimistic preservation estimates. Using the frozen corpus-trained SER probe applied to both source audio and synthesized target speech, four automatic metrics are computed: \textbf{balanced-accuracy ratio}, \textbf{emotion-preservation rate}, \textbf{Cohen's $\kappa$} between source and target predicted labels, and \textbf{valence--arousal similarity}. Subjective evaluation complements these metrics through a 5-point \textbf{emotion-similarity Mean Opinion Score (MOS)} and a pairwise preference test assessing perceived intensity control. All scores are reported per emotion and direction relative to a neutral-synthesis baseline.
+
+\subsubsection{Speech Quality}
+In accordance with affective TTS evaluation standards~\cite{triantafyllopoulos2023}, perceptual audio quality is assessed via \textbf{naturalness MOS} and \textbf{speaker-consistency MOS}. Given the lower maturity of expressive Malayalam TTS relative to English, Malayalam pronunciation accuracy and prosodic naturalness are audited explicitly, and any acoustic artifacts induced by extreme emotion conditioning (such as strained phonation in high-arousal anger) are documented as system limitations.
+
+\subsubsection{Baselines and Ablations}
+Five system configurations are evaluated across identical test splits:
+\begin{enumerate}
+    \item \textbf{Offline Upper Bound:} Non-streaming full-utterance cascade using prompt-tuned Whisper/Indic-Transcribe-Flex, offline IndicTrans2, and full-context TTS.
+    \item \textbf{Fixed-Window Streaming Baseline:} Streaming cascade using fixed-duration audio chunking in place of clause-boundary segmentation.
+    \item \textbf{No-Bridge (Neutral TTS):} Clause-aware streaming cascade synthesizing all output in a flat neutral style.
+    \item \textbf{No-Bridge (Direct Prosody Transfer):} Clause-aware streaming cascade transferring raw source prosody without neutral-baseline normalization.
+    \item \textbf{Proposed System:} Full dual-GPU clause-aware streaming cascade with the neutral-anchored emotion bridge (with an optional offline discrete-unit S2ST baseline~\cite{jamaluddin2026} if compute permits).
+\end{enumerate}
+
+Because acted emotions exhibit higher acoustic exaggeration and inter-annotator agreement than spontaneous speech, the held-out test set is partitioned into \emph{acted} and \emph{naturalistic} subsets, forming a complete $5 \times 2 \times 2$ factorial evaluation (configuration $\times$ translation direction $\times$ speech style).
+
+\subsubsection{Experimental Design Summary}
+The corpus provides a fixed, reproducible evaluation benchmark in which system configuration, translation direction, and speech style (acted vs.\ naturalistic) act as independent variables, and latency, translation fidelity, emotion preservation, and speech naturalness serve as dependent variables. Statistical significance between configurations is assessed via paired bootstrap resampling and Wilcoxon signed-rank tests across held-out utterances, with per-category breakdowns highlighting known hard categories such as anger versus neutral~\cite{atmaja2025}.
+
+\subsection{Summary of Design Decisions}
+
+In summary, the proposed methodology integrates a six-emotion, parallel, multiply annotated Malayalam--English corpus (Section~\ref{sec:corpus}) with a dual-GPU streaming cascade featuring clause-boundary segmentation and neutral-anchored emotion transfer (Section~\ref{sec:architecture}), evaluated through a disentangled protocol covering latency, translation quality, and emotion retention (Section~\ref{sec:evaluation}).

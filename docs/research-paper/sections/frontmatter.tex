@@ -1,0 +1,25 @@
+\title{Low-Latency Bidirectional Malayalam--English Speech Translation with Emotion Preservation}
+
+\author{
+\IEEEauthorblockN{Kevin S}
+\IEEEauthorblockA{\textit{Department of Computer Science}\\
+\textit{Sacred Heart College (Autonomous)}\\
+Thevara, Kochi, India\\
+kevinsaraths@gmail.com}
+\and
+\IEEEauthorblockN{Guide: Mr. Vishnu Mohan C.}
+\IEEEauthorblockA{\textit{Assistant Professor, Department of Computer Science}\\
+\textit{Sacred Heart College (Autonomous)}\\
+Thevara, Kochi, India\\
+vishnumohan@shcollege.ac.in}
+}
+
+\maketitle
+
+\begin{abstract}
+To the best of the author's knowledge, no published system built entirely on openly available model weights provides low-latency, emotion-preserving, bidirectional speech-to-speech translation (S2ST) between Malayalam and English without relying on commercial cloud services. This paper reviews four intersecting research areas—S2ST architectures, low-latency simultaneous translation, cross-lingual emotion transfer, and Malayalam language-technology resources—and identifies a clear gap at their convergence. To address this gap, a three-part methodology is proposed: (1) a parallel, multiply annotated Malayalam--English emotional speech corpus; (2) a locally executed dual-GPU streaming cascade that handles code-switched input, segments speech at Malayalam clause boundaries prior to translation, and transfers prosodic emotion relative to the speaker's neutral baseline; and (3) a multi-dimensional evaluation protocol measuring latency, translation fidelity, and emotion preservation independently.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Speech-to-speech translation, simultaneous translation, emotion preservation, Malayalam, clause segmentation, cross-lingual emotion transfer, open-weight models.
+\end{IEEEkeywords}
