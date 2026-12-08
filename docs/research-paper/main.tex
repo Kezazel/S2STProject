@@ -6,14 +6,17 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{multirow}
 \usepackage{graphicx}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,decorations.pathreplacing,shapes.geometric}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
 
-% Adjust section numbering to match IEEE style (I., A., 1))
+% IEEE-style section numbering
 \renewcommand{\thesection}{\Roman{section}}
 \renewcommand{\thesubsection}{\Alph{subsection}}
 \renewcommand{\thesubsubsection}{\arabic{subsubsection}}
@@ -24,6 +27,7 @@
 \input{sections/introduction}
 \input{sections/literature_review}
 \input{sections/methodology}
+\input{sections/results_roadmap}
 \input{sections/conclusion}
 \input{sections/references}
 

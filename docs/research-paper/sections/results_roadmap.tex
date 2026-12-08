@@ -1,0 +1,31 @@
+% !TEX root = ../main.tex
+\section{Experimental Benchmark Matrix and Prototyping Findings}
+\label{sec:results_roadmap}
+
+\subsection{Preliminary Architectural Prototyping Observations}
+Iterative system prototyping across Phases~4--6 yielded three concrete engineering findings prior to full corpus fine-tuning:
+\begin{enumerate}
+    \item \textbf{Single-GPU vs.\ Dual-GPU Contention:} Co-locating streaming ASR, emotion extraction, MT, and neural TTS on a single GPU introduced memory-bandwidth spikes during concurrent vocoding and acoustic encoding, increasing First-Packet Latency variance. Partitioning perception onto GPU~0 and generation onto GPU~1 stabilized per-clause synthesis scheduling.
+    \item \textbf{SOV Truncation Errors:} Fixed-interval segmentation frequently split Malayalam clauses prior to the sentence-final finite verb, causing polarity reversals (missed negation suffixes) and tense errors in Malayalam$\rightarrow$English translation. Combining 280--450~ms pause thresholds with finite-verb morphological cues eliminated premature predicate splits.
+    \item \textbf{Baseline Speaker Normalization:} Direct transfer of unnormalized fundamental frequency ($F_0$) caused naturally high-pitched neutral speakers to trigger high-arousal target prosody. Z-score anchoring against the gated neutral EMA baseline prevented false emotion injection during neutral speech segments.
+\end{enumerate}
+
+\subsection{Evaluation Benchmark Matrix}
+Table~\ref{tab:benchmark_matrix} defines the complete factorial evaluation template across all five system configurations (Section~\ref{sec:methodology}-D5) alongside target acceptance criteria established from prior literature~\cite{muneer2023,atmaja2025,gala2024}.
+
+\begin{table*}[t]
+\centering
+\caption{Factorial Evaluation Benchmark Template and Target Acceptance Criteria (Malayalam $\leftrightarrow$ English)}
+\label{tab:benchmark_matrix}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X c c c c c c}
+\toprule
+\textbf{System Configuration} & \textbf{FPL (s) $\downarrow$} & \textbf{CA-AL (s) $\downarrow$} & \textbf{chrF++ $\uparrow$} & \textbf{COMET $\uparrow$} & \textbf{EPR (\%) $\uparrow$} & \textbf{Emo-MOS $\uparrow$} \\
+\midrule
+1. Offline Upper Bound (Non-Streaming) & N/A & N/A & \textit{Ref. Ceiling} & \textit{Ref. Ceiling} & \textit{TBD} & \textit{TBD} \\
+2. Fixed-Window Streaming Baseline & $< 0.80$ & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{TBD} \\
+3. Clause-Aware Streaming (Neutral TTS) & $< 1.00$ & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{Baseline} & \textit{Baseline} \\
+4. Clause-Aware Streaming (Direct Prosody) & $< 1.00$ & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{TBD} & \textit{TBD} \\
+\textbf{5. Proposed (Clause + Emotion Bridge)} & \textbf{$< 1.00$} & \textbf{$< 1.80$} & \textbf{$\ge 92\%$ of Offline} & \textbf{$\ge 0.75$} & \textbf{$\ge 65.0\%$} & \textbf{$\ge 3.8 / 5.0$} \\
+\bottomrule
+\end{tabularx}
+\end{table*}

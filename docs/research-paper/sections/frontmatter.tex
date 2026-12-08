@@ -1,3 +1,4 @@
+% !TEX root = ../main.tex
 \title{Low-Latency Bidirectional Malayalam--English Speech Translation with Emotion Preservation}
 
 \author{
@@ -17,7 +18,7 @@ vishnumohan@shcollege.ac.in}
 \maketitle
 
 \begin{abstract}
-To the best of the author's knowledge, no published system built entirely on openly available model weights provides low-latency, emotion-preserving, bidirectional speech-to-speech translation (S2ST) between Malayalam and English without relying on commercial cloud services. This paper reviews four intersecting research areas—S2ST architectures, low-latency simultaneous translation, cross-lingual emotion transfer, and Malayalam language-technology resources—and identifies a clear gap at their convergence. To address this gap, a three-part methodology is proposed: (1) a parallel, multiply annotated Malayalam--English emotional speech corpus; (2) a locally executed dual-GPU streaming cascade that handles code-switched input, segments speech at Malayalam clause boundaries prior to translation, and transfers prosodic emotion relative to the speaker's neutral baseline; and (3) a multi-dimensional evaluation protocol measuring latency, translation fidelity, and emotion preservation independently.
+To the best of the author's knowledge, no published system built entirely on openly available model weights provides low-latency, emotion-preserving, bidirectional speech-to-speech translation (S2ST) between Malayalam and English without relying on commercial cloud services. This paper reviews four intersecting research areas—S2ST architectures, low-latency simultaneous translation, cross-lingual emotion transfer, and Malayalam language-technology resources—and identifies a clear gap at their convergence. To address this gap, a three-part methodology is proposed: (1) a parallel, multiply annotated Malayalam--English emotional speech corpus; (2) a locally executed dual-GPU streaming cascade that handles code-switched input, segments speech at Malayalam clause boundaries prior to translation, and transfers prosodic emotion relative to the speaker's neutral baseline; and (3) a multi-dimensional factorial evaluation protocol isolating latency, translation fidelity, and emotion preservation.
 \end{abstract}
 
 \begin{IEEEkeywords}

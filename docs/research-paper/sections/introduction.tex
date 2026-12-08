@@ -1,23 +1,8 @@
-\textbf{\textsc{I. Introduction}}
+% !TEX root = ../main.tex
+\section{Introduction}
 
-Speech-to-speech translation (S2ST) using massively multilingual models
-is developing rapidly but is still at an early stage, with uneven
-language coverage. Translation effort is concentrated on high-resource
-languages, and the emotional prosody of the source speech is often lost.
-Malayalam is a Dravidian language with more than 35 million speakers and
-is highly complex in terms of morphology (agglutination). Although
-several resources are available for Malayalam, they are not sufficient
-for expressive, streaming speech-to-speech translation. None of the
-publicly documented S2ST systems identified in this review supports
-Malayalam speech output; the largest open multilingual system,
-SeamlessM4T, does not support it {[}2{]}. Commercial cascade products
-(e.g., Google Translate and Google Gemini live translation) may be able
-to output Malayalam audio through general-purpose TTS, but no published,
-measurable evidence exists of low latency or of emotion retention in the
-translated Malayalam speech.
+Speech-to-speech translation (S2ST) using massively multilingual models is advancing rapidly, yet language coverage remains highly uneven. Research and engineering efforts are heavily concentrated on high-resource languages, and the emotional prosody of the source speaker is frequently lost during translation. Malayalam is a Dravidian language spoken by more than 35 million people and exhibits rich agglutinative morphology. Although foundational speech and text resources exist for Malayalam, they remain insufficient for expressive, streaming S2ST. None of the publicly documented S2ST systems identified in this review supports Malayalam speech output; even the largest open multilingual model, SeamlessM4T, omits it~\cite{seamless2023}. While commercial cloud products (such as Google Translate and Google Gemini live translation) can generate Malayalam audio via general-purpose text-to-speech (TTS), no published, reproducible benchmarks establish their end-to-end latency or emotion retention in translated Malayalam speech.
 
-Simultaneous translation and cross-lingual emotion transfer have each matured considerably, but largely in isolation and mostly for high-resource language pairs. Their usual assumptions, such as a similar word order in both languages and plentiful emotional speech data, do not hold well for Malayalam. It is agglutinative, usually places the verb at the end of the clause (Subject-Object-Verb), and is frequently mixed with English in conversation. Prototyping for this work also showed that poor output often comes from how the pipeline is put together rather than from any single model: components competing for the same processor, clauses cut off before the final verb, and source-speaker characteristics carrying over into the translated voice.
+Simultaneous translation and cross-lingual emotion transfer have each matured considerably, but largely in isolation and primarily for high-resource language pairs. Their standard assumptions—such as similar syntactic word order across source and target languages and abundant parallel emotional speech data—do not hold for Malayalam. Malayalam is agglutinative, typically follows a Subject--Object--Verb (SOV) structure that places the finite verb and negation markers at the end of the clause, and frequently incorporates English code-switching in everyday conversation. Early prototyping for this work also demonstrated that degraded translation quality often stems from pipeline orchestration rather than individual model limitations: modules contending for single-GPU memory, premature segmentation truncating clauses before the final verb, and source-speaker vocal traits bleeding into the synthesized target voice.
 
-The goal of this work is to provide a repeatable template for expressive speech translation, free of commercial cloud services, in under-resourced language pairs. The paper describes the design of a parallel emotion-annotated speech corpus, a streaming cascaded architecture built on openly available models, and a protocol that evaluates latency, translation fidelity, and emotion preservation separately. Section II reviews the literature and states the research gap, Section III presents the methodology, and Section IV concludes the paper.
-
-
+The objective of this work is to establish a reproducible, cloud-independent framework for expressive speech translation in under-resourced language pairs. This paper presents the design of a parallel emotion-annotated Malayalam--English speech corpus, a streaming cascaded architecture built strictly on open-weight models, and an evaluation protocol that isolates latency, translation accuracy, and emotion preservation. Section~\ref{sec:lit_review} reviews the literature and defines the research gap, Section~\ref{sec:methodology} details the proposed methodology, Section~\ref{sec:results_roadmap} outlines the experimental benchmark matrix and prototyping observations, and Section~\ref{sec:conclusion} concludes the paper.

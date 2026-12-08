@@ -1,3 +1,4 @@
+% !TEX root = ../main.tex
 \section{Methodology}
 \label{sec:methodology}
 
@@ -43,10 +44,54 @@ The corpus serves both as the training foundation for domain adaptation and as a
 Two structural properties define the dataset: \emph{strict parallelism}, ensuring every Malayalam utterance has a semantically matched English counterpart to enable both interlingual emotion preservation and translingual transfer evaluation; and \emph{dimensional completeness}, pairing discrete emotion labels with continuous valence--arousal ratings so subtle shifts in affective intensity are captured even within the same emotion category.
 
 \subsubsection{Emotion Taxonomy and Stimuli}
-The corpus adopts six Ekman-derived categories: \emph{happy}, \emph{sad}, \emph{angry}, \emph{fear}, \emph{surprise}, and \emph{neutral}. This taxonomy spans the four quadrants of the valence--arousal space while remaining reliable for speakers to enact, and aligns closely with existing seven-class Malayalam SER schemes. Stimulus sentences are concise (5--10 words), culturally neutral to avoid idiom-induced translation distortion, and natural in both languages. Stimuli are created in two stages: 60 seed sentences (10 per emotion) are authored in Malayalam and back-translated with English verification, followed by 40--50 template-expanded sentences per emotion per speaker. Emotion categories failing the inter-annotator agreement threshold (Section~\ref{sec:corpus}-6) undergo prompt revision and re-piloting.
+The corpus adopts six Ekman-derived categories: \emph{happy}, \emph{sad}, \emph{angry}, \emph{fear}, \emph{surprise}, and \emph{neutral}. As illustrated in Fig.~\ref{fig:circumplex}, this taxonomy spans all four quadrants of Russell's valence--arousal circumplex while remaining reliable for speakers to enact, aligning closely with existing seven-class Malayalam SER schemes. Stimulus sentences are concise (5--10 words), culturally neutral to avoid idiom-induced translation distortion, and natural in both languages. Stimuli are created in two stages: 60 seed sentences (10 per emotion) are authored in Malayalam and back-translated with English verification, followed by 40--50 template-expanded sentences per emotion per speaker. Emotion categories failing the inter-annotator agreement threshold (Section~\ref{sec:corpus}-6) undergo prompt revision and re-piloting.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+% Axes
+\draw[-{Stealth}, line width=0.7pt] (-3.1,0) -- (3.1,0) node[right, font=\tiny\bfseries] {Valence ($+$)};
+\draw[-{Stealth}, line width=0.7pt] (0,-2.3) -- (0,2.3) node[above, font=\tiny\bfseries] {Arousal ($+$)};
+\node[left, font=\tiny] at (-3.0, -0.2) {Negative};
+\node[below, font=\tiny] at (0.45, -2.1) {Low};
+
+% Circumplex circle
+\draw[dashed, gray!70, line width=0.6pt] (0,0) circle (1.75cm);
+
+% Emotion quadrants
+\node[draw=teal!70!black, fill=teal!12, rounded corners=2pt, inner sep=3pt, font=\tiny\bfseries] at (1.35, 1.15) {Happy ($+V, +A$)};
+\node[draw=orange!80!black, fill=orange!12, rounded corners=2pt, inner sep=3pt, font=\tiny\bfseries] at (0.95, 1.85) {Surprise ($\pm V, +A$)};
+\node[draw=red!75!black, fill=red!12, rounded corners=2pt, inner sep=3pt, font=\tiny\bfseries] at (-1.55, 1.25) {Angry ($-V, +A$)};
+\node[draw=purple!75!black, fill=purple!12, rounded corners=2pt, inner sep=3pt, font=\tiny\bfseries] at (-1.65, 0.55) {Fear ($-V, +A$)};
+\node[draw=blue!70!black, fill=blue!12, rounded corners=2pt, inner sep=3pt, font=\tiny\bfseries] at (-1.45, -1.15) {Sad ($-V, -A$)};
+\node[draw=black!70, fill=gray!15, rounded corners=2pt, inner sep=3pt, font=\tiny\bfseries] at (0.85, -0.55) {Neutral ($0, 0$)};
+\end{tikzpicture}
+\caption{Distribution of the six target corpus emotion categories across the two-dimensional valence--arousal circumplex.}
+\label{fig:circumplex}
+\end{figure}
 
 \subsubsection{Speakers and Scale}
-The target pilot release comprises 600--1,000 parallel utterances per language (6 emotions $\times$ 4--6 gender-balanced bilingual speakers $\times$ 25--30 utterances per emotion), yielding approximately 45--60 minutes of speech per language. Prior Malayalam SER work confirms that CNN-based emotion classifiers can be trained effectively on roughly 1.15 hours of speech~\cite{muneer2023}, and the proposed emotion bridge operates via low-dimensional conditioning rather than bulk parallel audio. Rather than serving as a from-scratch acoustic training set, this corpus provides targeted fine-tuning and evaluation data to complement existing 250-hour Malayalam ASR corpora~\cite{lekshmi2020} and large text translation datasets. If pilot behavioral validation (Section~\ref{sec:corpus}-7) falls below target accuracy, the dataset scales systematically by recruiting additional crowdsourced speakers or expanding stimulus templates without repeating the initial pilot.
+The target pilot release comprises 600--1,000 parallel utterances per language (6 emotions $\times$ 4--6 gender-balanced bilingual speakers $\times$ 25--30 utterances per emotion), yielding approximately 45--60 minutes of speech per language (Table~\ref{tab:corpus_quant}). Prior Malayalam SER work confirms that CNN-based emotion classifiers can be trained effectively on roughly 1.15 hours of speech~\cite{muneer2023}, and the proposed emotion bridge operates via low-dimensional conditioning rather than bulk parallel audio. Rather than serving as a from-scratch acoustic training set, this corpus provides targeted fine-tuning and evaluation data to complement existing 250-hour Malayalam ASR corpora~\cite{lekshmi2020} and large text translation datasets. If pilot behavioral validation (Section~\ref{sec:corpus}-7) falls below target accuracy, the dataset scales systematically by recruiting additional crowdsourced speakers or expanding stimulus templates without repeating the initial pilot.
+
+\begin{table}[htbp]
+\centering
+\caption{Quantitative Corpus Design and Evaluation Split Allocation}
+\label{tab:corpus_quant}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}X c c c}
+\toprule
+\textbf{Emotion Class} & \textbf{Seed Prompts} & \textbf{Pilot Utt./Lang.} & \textbf{Eval Split (Act./Nat.)} \\
+\midrule
+Happy & 10 & 100--167 & 20 / 15 \\
+Sad & 10 & 100--167 & 20 / 15 \\
+Angry & 10 & 100--167 & 20 / 15 \\
+Fear & 10 & 100--167 & 20 / 15 \\
+Surprise & 10 & 100--167 & 20 / 15 \\
+Neutral & 10 & 100--167 & 20 / 15 \\
+\midrule
+\textbf{Total / Language} & \textbf{60} & \textbf{600--1,000} & \textbf{120 / 90} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsubsection{Collection Protocol}
 Data collection integrates three complementary streams:
@@ -63,7 +108,7 @@ Scripted recordings take place in a quiet, acoustically documented room at a fix
 Each utterance receives three annotation layers: (1) a discrete categorical label; (2) continuous valence--arousal ratings from at least three annotators, extending the multi-annotator protocol of IIITSaint-EmoMDB~\cite{thomas2024} and Quechua Collao~\cite{paccotacya2022}; and (3) a binary intensity rating (\emph{high}/\emph{low}), following layered Malayalam affective annotation practices~\cite{jayakrishnan2018}. Utterances require at least 80\% majority agreement among naive listeners for inclusion. Inter-annotator reliability is reported using Fleiss' $\kappa$ for categorical and intensity labels and Krippendorff's $\alpha$ for dimensional ratings. Annotators complete a calibrated pilot batch prior to full labeling, with residual edge-case disagreements adjudicated by a senior annotator.
 
 \subsubsection{Validation Baseline}
-Prior to public release, the dataset undergoes behavioral validation using a CNN-based SER classifier modeled on Muneer et al.~\cite{muneer2023}. The classifier must exceed a minimum per-category balanced accuracy threshold, confirming that enacted emotions are acoustically separable. This trained classifier is subsequently frozen and reused as the automatic emotion-preservation probe in Section~\ref{sec:evaluation}-C. Categories failing the threshold trigger targeted stimulus revision rather than full corpus re-recording.
+Prior to public release, the dataset undergoes behavioral validation using a CNN-based SER classifier modeled on Muneer et al.~\cite{muneer2023}. The classifier must exceed a minimum per-category balanced accuracy threshold, confirming that enacted emotions are acoustically separable. This trained classifier is subsequently frozen and reused as the automatic emotion-preservation probe in Section~\ref{sec:evaluation}-3. Categories failing the threshold trigger targeted stimulus revision rather than full corpus re-recording.
 
 \subsubsection{Ethics, Consent, and Licensing}
 All recordings follow institutional ethical guidelines with written and verbal informed consent in both Malayalam and English, explicitly disclosing that voice constitutes biometric personal data and detailing the planned de-identified scientific release under a permissive research license. Participants may withdraw their data at any point prior to public release. Should optional mental-health-adjacent screening (e.g., self-reported mood scales) be included, ethical safeguards follow the protocol of IIITSaint-EmoMDB~\cite{thomas2024}. The released corpus will be accompanied by a comprehensive datasheet documenting motivation, speaker demographics, collection procedures, annotation reliability, validation benchmarks, and known limitations.
@@ -75,7 +120,7 @@ Table~\ref{tab:corpus_spec} summarizes the technical specifications of the propo
 \centering
 \caption{Corpus Specification Summary}
 \label{tab:corpus_spec}
-\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Attribute} & \textbf{Specification} \\
 \midrule
@@ -95,51 +140,77 @@ Table~\ref{tab:corpus_spec} summarizes the technical specifications of the propo
 \label{sec:architecture}
 
 \subsubsection{Architectural Rationale}
-A modular cascade was selected over a direct end-to-end architecture because textless models require large-scale parallel emotional speech that does not exist for Malayalam, whereas a cascade reuses strong pretrained components and permits stage-by-stage latency and error analysis. In early single-GPU prototypes, concurrent execution of ASR, emotion extraction, MT, and TTS caused severe VRAM contention and compute stalls. Workload execution is therefore partitioned across two GPUs: \textbf{GPU~0 (Listener)} runs streaming ASR, clause segmentation, and continuous emotion analysis, while \textbf{GPU~1 (Responder)} executes machine translation and prosody-guided speech synthesis. Only finalized clause text and a compact vector of normalized emotion parameters traverse the inter-GPU boundary. Fig.~\ref{fig:arch} illustrates the dual-GPU architecture, and Table~\ref{tab:modules} summarizes module inputs, processes, and outputs.
+A modular cascade was selected over a direct end-to-end architecture because textless models require large-scale parallel emotional speech that does not exist for Malayalam, whereas a cascade reuses strong pretrained components and permits stage-by-stage latency and error analysis. In early single-GPU prototypes, concurrent execution of ASR, emotion extraction, MT, and TTS caused severe VRAM contention and compute stalls. Workload execution is therefore partitioned across two GPUs: \textbf{GPU~0 (Listener)} runs streaming ASR, clause segmentation, and continuous emotion analysis, while \textbf{GPU~1 (Responder)} executes machine translation and prosody-guided speech synthesis. Only finalized clause text and a compact vector of normalized emotion parameters traverse the inter-GPU boundary. Fig.~\ref{fig:arch} illustrates the dual-GPU architecture, and Table~\ref{tab:system_specs} details module compute partitioning and latency budgets.
 
-\begin{figure}[htbp]
+\begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-    node distance=6mm and 6mm,
+    node distance=5mm and 8mm,
     every node/.style={font=\scriptsize},
-    box/.style={draw, rounded corners=2pt, align=center, text width=3.4cm, minimum height=8.5mm, fill=white}
+    block/.style={draw=black!80, rounded corners=2pt, align=center, minimum height=9mm, fill=white, line width=0.6pt},
+    gpu0/.style={draw=blue!60!black, dashed, rounded corners=4pt, fill=blue!3, inner sep=6pt},
+    gpu1/.style={draw=teal!60!black, dashed, rounded corners=4pt, fill=teal!3, inner sep=6pt},
+    arr/.style={-{Stealth[scale=0.85]}, line width=0.65pt, draw=black!80}
 ]
-\node[box] (in) {Source Speech Stream};
-\node[box, below left=7mm and -14mm of in] (asr) {Streaming ASR\\(Indic-Transcribe-Flex)};
-\node[box, below=of asr] (seg) {Clause Segmentation\\(Prosodic + Lexical Cues)};
-\node[box, below right=7mm and -14mm of in] (emo) {Emotion Analysis\\(2~s Rolling Window)};
-\node[box, below=of emo] (br) {Neutral-Anchored\\Emotion Bridge};
-\node[box, below=of seg] (mt) {Machine Translation\\(IndicTrans2 / Indic-Translate)};
-\node[box] (tts) at (mt -| br) {Prosody-Guided TTS\\(IndicF5 / MMS-TTS / Inc. TTS)};
-\node[box, below=of tts] (out) {Target Speech Output};
 
-\draw[-{Stealth[scale=0.8]}] (in.south) -- ++(0,-3mm) -| (asr.north);
-\draw[-{Stealth[scale=0.8]}] (in.south) -- ++(0,-3mm) -| (emo.north);
-\draw[-{Stealth[scale=0.8]}] (asr) -- (seg);
-\draw[-{Stealth[scale=0.8]}] (seg) -- (mt);
-\draw[-{Stealth[scale=0.8]}] (emo) -- (br);
-\draw[-{Stealth[scale=0.8]}] (br) -- (tts);
-\draw[-{Stealth[scale=0.8]}] (mt) -- (tts);
-\draw[-{Stealth[scale=0.8]}] (tts) -- (out);
+% Input
+\node[block, text width=2.4cm, fill=gray!10] (in) {\textbf{Source Audio}\\16~kHz PCM Stream\\(VAD Chunked)};
+
+% GPU 0 Nodes
+\node[block, text width=3.1cm, right=10mm of in, yshift=9mm] (asr) {\textbf{Streaming ASR}\\Indic-Transcribe-Flex\\(Hypothesis Stability)};
+\node[block, text width=3.1cm, right=7mm of asr] (seg) {\textbf{Clause Segmenter}\\Pause (280--450~ms)\\+ SOV Verb Cues};
+
+\node[block, text width=3.1cm, right=10mm of in, yshift=-9mm] (emo) {\textbf{Emotion Analysis}\\2~s Rolling Buffer\\emotion2vec+ \& eGeMAPS};
+\node[block, text width=3.1cm, right=7mm of emo] (br) {\textbf{Emotion Bridge}\\Z-Score Deviation $\Delta\mathbf{p}(t)$\\vs.\ Neutral Baseline};
+
+% GPU 1 Nodes
+\node[block, text width=3.1cm, right=12mm of seg] (mt) {\textbf{Clause Translation}\\IndicTrans2 / Indic-Translate\\(Clause-Complete)};
+\node[block, text width=3.1cm, right=12mm of br] (tts) {\textbf{Prosody-Guided TTS}\\IndicF5 / MMS-TTS (ML)\\Incremental TTS (EN)};
+
+% Output
+\node[block, text width=2.4cm, right=10mm of tts, yshift=9mm, fill=gray!10] (out) {\textbf{Target Speech}\\Expressive 16/24~kHz\\Audio Packets};
+
+% Background GPU boxes
+\begin{scope}[on background layer]
+    \node[gpu0, fit=(asr)(seg)(emo)(br), label={[font=\scriptsize\bfseries, text=blue!60!black]above:GPU 0: Listener Node (Perception \& Prosody Tracking)}] (box0) {};
+    \node[gpu1, fit=(mt)(tts), label={[font=\scriptsize\bfseries, text=teal!60!black]above:GPU 1: Responder Node (Generation)}] (box1) {};
+\end{scope}
+
+% IPC divider line
+\draw[dotted, line width=1pt, draw=red!70!black] ($(box0.east)!0.5!(box1.west) + (0,1.65)$) -- ($(box0.east)!0.5!(box1.west) - (0,1.65)$)
+    node[pos=0.03, right, font=\tiny\bfseries, text=red!70!black] {IPC Boundary};
+
+% Arrows
+\draw[arr] (in.east) -- ++(3mm,0) |- (asr.west);
+\draw[arr] (in.east) -- ++(3mm,0) |- (emo.west);
+\draw[arr] (asr) -- (seg);
+\draw[arr] (emo) -- (br);
+\draw[arr] (seg) -- node[above, font=\tiny] {Clause Text} (mt);
+\draw[arr] (br) -- node[above, font=\tiny] {$\Delta\mathbf{p}(t), \mathbf{y}_{\text{emo}}$} (tts);
+\draw[arr] (mt) -- (tts);
+\draw[arr] (tts.east) -- ++(3mm,0) |- (out.west);
+
 \end{tikzpicture}
-\caption{Dual-GPU streaming S2ST system architecture, applied symmetrically in both Malayalam$\rightarrow$English and English$\rightarrow$Malayalam directions.}
+\caption{Dual-GPU streaming cascade architecture isolating perception (GPU~0) from synthesis (GPU~1). Only finalized clause strings and compact normalized prosody vectors cross the inter-process communication (IPC) boundary.}
 \label{fig:arch}
-\end{figure}
+\end{figure*}
 
 \begin{table*}[t]
 \centering
-\caption{Module Input--Process--Output Summary}
-\label{tab:modules}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm}}
+\caption{System Module Specifications, Compute Partitioning, and Target Latency Budgets}
+\label{tab:system_specs}
+\begin{tabularx}{\textwidth}{l l l c c >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{Module} & \textbf{Input} & \textbf{Core Process} & \textbf{Output} \\
+\textbf{Stage} & \textbf{Model / Tool} & \textbf{Device} & \textbf{Precision} & \textbf{Latency Budget} & \textbf{Key Configuration} \\
 \midrule
-\textbf{Speech Recognition} & Live audio stream (including code-switching) & Chunked inference via Indic-Transcribe-Flex with stability hypothesis agreement & Stabilized partial transcript \\
-\textbf{Clause Segmentation} & Partial transcript and energy/pitch contours & Acoustic pause detection (280--450~ms) + finite-verb/clause boundary cues & Syntactically complete clause \\
-\textbf{Machine Translation} & Complete source clause & Clause-level translation via IndicTrans2 or Indic-Translate & Translated target clause \\
-\textbf{Emotion Analysis} & Rolling 2~s audio buffer & Categorical probabilities (emotion2vec+) + acoustic features (eGeMAPS) & Emotion posteriors and prosodic vector \\
-\textbf{Emotion Bridge} & Emotion posteriors and prosodic vector & Z-score normalization against running neutral speaker baseline & Target pitch, energy, rate, and style controls \\
-\textbf{Speech Synthesis} & Translated clause and prosodic controls & IndicF5 / MMS-TTS (Malayalam) or incremental neural TTS (English) & Expressive target speech waveform \\
+Streaming ASR & Indic-Transcribe-Flex~\cite{indictranscribeflex2026} & GPU 0 & FP16 & $\le 220$~ms & 320~ms chunks, 2-pass token stability \\
+Clause Segmenter & Acoustic + Lexical & GPU 0 / CPU & FP32 & $\le 30$~ms & Pause $280\text{--}450$~ms + SOV verb cues \\
+Emotion Extractor & emotion2vec+~\cite{ma2024} + openSMILE & GPU 0 / CPU & FP16 & $\le 90$~ms & 2.0~s causal buffer; 88 eGeMAPS features \\
+Emotion Bridge & Neutral-Anchored MLP & GPU 0 & FP32 & $\le 10$~ms & EMA neutral baseline ($\alpha = 0.05$) \\
+Clause MT & IndicTrans2 (200M/1B)~\cite{gala2024} & GPU 1 & FP16 & $\le 250$~ms & Beam size 4; REINA read/write policy \\
+Expressive TTS & IndicF5~\cite{indicf5_2025} / MMS-TTS~\cite{pratap2024} & GPU 1 & FP16 & $\le 350$~ms & Emotion ref.\ prompt + $F_0$/duration scaling \\
+\midrule
+\textbf{End-to-End FPL} & \textbf{Full Dual-GPU Cascade} & \textbf{GPU 0 + 1} & \textbf{Mixed} & \textbf{$< 1,000$~ms} & \textbf{Clause-end to first playable audio packet} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -148,23 +219,105 @@ A modular cascade was selected over a direct end-to-end architecture because tex
 Conversational Malayalam in Kerala frequently embeds English lexical items—often inflected with Malayalam case suffixes—causing monolingual recognizers to fail. The front end employs \textbf{Indic-Transcribe-Flex}~\cite{indictranscribeflex2026}, a multilingual ASR model supporting mixed-script transcription across Indian languages and English, superseding an earlier Whisper-only streaming prototype. Incoming audio is processed in short overlapping chunks with voice activity detection (VAD) filtering silence; candidate tokens are committed to the segmenter only after achieving agreement across consecutive decoding passes. Prompt-tuned Whisper~\cite{tripathi2025} is retained as an offline accuracy benchmark.
 
 \subsubsection{Clause Segmentation and Translation}
-Because Malayalam follows Subject--Object--Verb (SOV) syntax—placing tense, aspect, and negation suffixes on the clause-final verb—fixed-duration chunking forces the translator to hallucinate or misgender/mis-negate incomplete predicates. Instead, the segmenter detects prosodic boundary cues (short energy dips, pitch declination and reset, and inter-word pauses of 280--450~ms) jointly with lexical clause-ending markers such as finite verb morphology. Each finalized clause is dispatched immediately to \textbf{IndicTrans2}~\cite{gala2024} or \textbf{Indic-Translate}~\cite{indictranslate2026}, avoiding full-turn wait times. A learned read/write policy (REINA) governs emission timing, and IndicTrans2 will be fine-tuned on the parallel corpus once collected.
+Because Malayalam follows Subject--Object--Verb (SOV) syntax—placing tense, aspect, and negation suffixes on the clause-final verb—fixed-duration chunking forces the translator to hallucinate or mis-negate incomplete predicates. Instead, as shown in the temporal alignment in Fig.~\ref{fig:timeline}, the segmenter detects prosodic boundary cues (short energy dips, pitch declination and reset, and inter-word pauses of 280--450~ms) jointly with lexical clause-ending markers such as finite verb morphology. Each finalized clause is dispatched immediately to \textbf{IndicTrans2}~\cite{gala2024} or \textbf{Indic-Translate}~\cite{indictranslate2026}, avoiding full-turn wait times. A learned read/write policy (REINA) governs emission timing, and IndicTrans2 will be fine-tuned on the parallel corpus once collected.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+% Time axis
+\draw[-{Stealth}, line width=0.7pt] (0,0) -- (7.8,0) node[right] {$t$ (s)};
+\foreach \x/\label in {0/0.0, 1.4/0.8, 2.8/1.6, 4.2/2.4, 5.6/3.2, 7.0/4.0} {
+    \draw (\x,0.08) -- (\x,-0.08) node[below, font=\tiny] {\label};
+}
+
+% Track labels
+\node[left, align=right, font=\tiny\bfseries] at (-0.05, 2.6) {Source\\Speech};
+\node[left, align=right, font=\tiny\bfseries] at (-0.05, 1.9) {ASR +\\Segmenter};
+\node[left, align=right, font=\tiny\bfseries] at (-0.05, 1.2) {2~s Emotion\\Window};
+\node[left, align=right, font=\tiny\bfseries] at (-0.05, 0.5) {MT + TTS\\(GPU 1)};
+
+% Source Speech Clauses
+\draw[fill=blue!15, draw=blue!70!black] (0.1,2.4) rectangle (2.5,2.8) node[midway, font=\tiny] {Clause 1 (S--O--V)};
+\draw[fill=gray!20, draw=gray!60] (2.5,2.4) rectangle (3.0,2.8) node[midway, font=\tiny] {Pause};
+\draw[fill=blue!15, draw=blue!70!black] (3.0,2.4) rectangle (5.8,2.8) node[midway, font=\tiny] {Clause 2 (S--O--V)};
+
+% ASR + Segmenter
+\draw[fill=cyan!15, draw=cyan!70!black] (0.3,1.7) rectangle (2.9,2.1) node[midway, font=\tiny] {Chunked ASR + Boundary};
+\draw[fill=cyan!15, draw=cyan!70!black] (3.2,1.7) rectangle (6.2,2.1) node[midway, font=\tiny] {Chunked ASR + Boundary};
+
+% Emotion Window
+\draw[fill=orange!15, draw=orange!80!black] (1.0,1.0) rectangle (2.9,1.4) node[midway, font=\tiny] {Rolling $[t-2\text{s}, t]$};
+\draw[fill=orange!15, draw=orange!80!black] (4.3,1.0) rectangle (6.2,1.4) node[midway, font=\tiny] {Rolling $[t-2\text{s}, t]$};
+
+% MT + TTS
+\draw[fill=teal!20, draw=teal!70!black] (2.9,0.3) rectangle (4.0,0.7) node[midway, font=\tiny] {MT + 1st Pkt};
+\draw[fill=teal!10, draw=teal!70!black] (4.0,0.3) rectangle (5.3,0.7) node[midway, font=\tiny] {Stream Audio 1};
+\draw[fill=teal!20, draw=teal!70!black] (6.2,0.3) rectangle (7.4,0.7) node[midway, font=\tiny] {MT + Audio 2};
+
+% FPL Bracket
+\draw[decorate, decoration={brace, amplitude=4pt, mirror}, draw=red!75!black, line width=0.7pt]
+    (2.5,0.2) -- (4.0,0.2) node[midway, below=4pt, font=\tiny\bfseries, text=red!75!black] {FPL ($<1.0$~s target)};
+
+% Vertical alignment guide
+\draw[dashed, red!60, line width=0.5pt] (2.5,2.4) -- (2.5,0.2);
+\draw[dashed, teal!70!black, line width=0.5pt] (2.9,2.1) -- (2.9,0.7);
+\end{tikzpicture}
+\caption{Temporal pipeline alignment illustrating clause-boundary triggering and First-Packet Latency (FPL) measured from the end of the first source clause to initial target audio emission.}
+\label{fig:timeline}
+\end{figure}
 
 \subsubsection{Emotion Analysis}
-Reliable emotion estimation requires sufficient temporal context without incurring utterance-level latency. The system maintains a causal 2-second rolling audio buffer (requiring zero future lookahead) analyzed along two parallel branches: \textbf{emotion2vec+}~\cite{ma2024} predicts posterior probabilities across the six target emotion classes, while \textbf{openSMILE} extracts low-level acoustic descriptors from the \textbf{eGeMAPS} parameter set~\cite{eyben2016} (fundamental frequency $F_0$, intensity, spectral flux, and syllable rate).
+Reliable emotion estimation requires sufficient temporal context without incurring utterance-level latency. The system maintains a causal 2-second rolling audio buffer (requiring zero future lookahead) analyzed along two parallel branches: \textbf{emotion2vec+}~\cite{ma2024} predicts posterior probabilities $\mathbf{y}_{\mathrm{emo}}(t) \in \Delta^5$ across the six target emotion classes, while \textbf{openSMILE} extracts 88 low-level acoustic descriptors from the \textbf{eGeMAPS} parameter set~\cite{eyben2016} (fundamental frequency $F_0$, intensity, spectral flux, and syllable rate).
 
 \subsubsection{Neutral-Anchored Emotion Bridge}
-Conditioning a target synthesizer directly on raw source acoustics risks transferring source-language phonetic accent and misclassifying speakers with naturally high baseline pitch or speaking rate as fearful or excited. To decouple emotion from speaker identity, the emotion bridge maintains an exponentially weighted moving estimate of each speaker's neutral pitch, energy, and speaking rate ($\boldsymbol{\mu}_{\mathrm{neut}}(t), \boldsymbol{\sigma}_{\mathrm{neut}}(t)$), updated exclusively during frames classified as neutral with high confidence. Instantaneous emotional expression is encoded as the standardized deviation vector:
+Conditioning a target synthesizer directly on raw source acoustics risks transferring source-language phonetic accent and misclassifying speakers with naturally high baseline pitch or speaking rate as fearful or excited. To decouple emotion from speaker identity (Fig.~\ref{fig:bridge}), the emotion bridge maintains an exponentially weighted moving average (EMA) of each speaker's neutral pitch, energy, and speaking rate ($\boldsymbol{\mu}_{\mathrm{neut}}(t), \boldsymbol{\sigma}_{\mathrm{neut}}(t)$), updated exclusively when the neutral posterior probability $p_{\mathrm{neut}}(t)$ exceeds confidence threshold $\tau_{\mathrm{neut}}$:
+\begin{equation}
+\boldsymbol{\mu}_{\mathrm{neut}}(t) = 
+\begin{cases}
+(1 - \alpha)\boldsymbol{\mu}_{\mathrm{neut}}(t-1) + \alpha \mathbf{x}(t), & \text{if } p_{\mathrm{neut}}(t) \ge \tau_{\mathrm{neut}}, \\
+\boldsymbol{\mu}_{\mathrm{neut}}(t-1), & \text{otherwise},
+\end{cases}
+\end{equation}
+where $\alpha \in (0,1)$ controls adaptation speed. Instantaneous emotional expression is encoded as the standardized deviation vector:
 \begin{equation}
 \Delta\mathbf{p}(t) = \frac{\mathbf{x}(t) - \boldsymbol{\mu}_{\mathrm{neut}}(t)}{\boldsymbol{\sigma}_{\mathrm{neut}}(t) + \epsilon},
 \end{equation}
-where $\mathbf{x}(t)$ denotes the current eGeMAPS feature vector and $\epsilon$ is a small numerical stability constant. A lightweight projection network maps $\Delta\mathbf{p}(t)$ and the emotion2vec+ probability distribution onto target-language prosodic controls (pitch shift, energy scaling, duration ratio, and discrete style tokens).
+where $\mathbf{x}(t)$ denotes the current eGeMAPS feature vector and $\epsilon$ is a numerical stability constant. A lightweight projection network maps $\Delta\mathbf{p}(t)$ and $\mathbf{y}_{\mathrm{emo}}(t)$ onto target-language prosodic controls (pitch shift, energy scaling, duration ratio, and discrete style tokens).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=4.5mm and 6mm,
+    every node/.style={font=\scriptsize},
+    b/.style={draw=black!80, rounded corners=2pt, align=center, minimum height=7.5mm, fill=white, line width=0.55pt},
+    arr/.style={-{Stealth[scale=0.8]}, line width=0.6pt}
+]
+\node[b, text width=2.2cm, fill=gray!10] (buf) {2~s Rolling\\Audio Buffer};
+\node[b, text width=2.3cm, above right=2mm and 7mm of buf] (e2v) {emotion2vec+\\Posteriors $\mathbf{y}_{\mathrm{emo}}(t)$};
+\node[b, text width=2.3cm, below right=2mm and 7mm of buf] (eg) {openSMILE\\eGeMAPS $\mathbf{x}(t)$};
+
+\node[b, text width=2.5cm, below=6mm of eg, fill=blue!6, draw=blue!60!black] (ema) {Gated Neutral EMA\\$\boldsymbol{\mu}_{\mathrm{neut}}(t), \boldsymbol{\sigma}_{\mathrm{neut}}(t)$\\(if $p_{\mathrm{neut}} \ge \tau_{\mathrm{neut}}$)};
+
+\node[b, text width=2.2cm, right=7mm of eg, fill=orange!10, draw=orange!80!black] (z) {Z-Score Deviation\\$\Delta\mathbf{p}(t)$};
+\node[b, text width=2.3cm, above=5mm of z, fill=teal!10, draw=teal!70!black] (proj) {Target Prosody\\Projection ($\Delta F_0, \Delta E, \Delta r$)};
+
+\draw[arr] (buf.east) -- ++(2.5mm,0) |- (e2v.west);
+\draw[arr] (buf.east) -- ++(2.5mm,0) |- (eg.west);
+\draw[arr] (eg) -- (z);
+\draw[arr] (eg) -- (ema);
+\draw[arr] (ema) -| (z);
+\draw[arr] (e2v) -| (proj);
+\draw[arr] (z) -- (proj);
+\end{tikzpicture}
+\caption{Signal flow of the neutral-anchored emotion bridge decoupling speaker vocal baseline from affective prosody modulation.}
+\label{fig:bridge}
+\end{figure}
 
 \subsubsection{Emotion-Guided Speech Synthesis}
 For English-to-Malayalam output, \textbf{IndicF5}~\cite{indicf5_2025} serves as the primary synthesizer: the emotion bridge selects an emotion-matched reference prompt from a curated speaker bank and modulates target speaking duration~\cite{liu2022} and $F_0$ contour accordingly. When strict latency budgets are threatened, lightweight \textbf{MMS-TTS}~\cite{pratap2024} acts as a low-latency fallback with parametric prosody scaling. For Malayalam-to-English output, an incremental neural TTS engine consumes incoming translated clauses and prosodic control vectors, cross-fading acoustic segments across clause boundaries.
 
 \subsubsection{Training and Calibration}
-While the current prototype operates with frozen pretrained weights, corpus completion enables three targeted calibration steps: (1) LoRA/full fine-tuning of IndicTrans2 on parallel emotional text pairs; (2) empirical calibration of neutral baseline update thresholds and emotion2vec+ decision boundaries; and (3) supervised training of the emotion-bridge projection layer on aligned source--target emotional pairs. Segmentation pause thresholds and REINA emission parameters are tuned exclusively on the development split, while the evaluation SER probe (Section~\ref{sec:corpus}-7) remains strictly frozen to prevent metric overfitting.
+While the current prototype operates with frozen pretrained weights, corpus completion enables three targeted calibration steps: (1) LoRA/full fine-tuning of IndicTrans2 on parallel emotional text pairs; (2) empirical calibration of neutral baseline update thresholds ($\tau_{\mathrm{neut}}$) and emotion2vec+ decision boundaries; and (3) supervised training of the emotion-bridge projection layer on aligned source--target emotional pairs. Segmentation pause thresholds and REINA emission parameters are tuned exclusively on the development split, while the evaluation SER probe (Section~\ref{sec:corpus}-7) remains strictly frozen to prevent metric overfitting.
 
 \subsubsection{Bidirectional Operation}
 The architecture is fully symmetric: switching translation direction simply reconfigures the ASR language prompt, translation direction token, and target TTS voice/reference bank. Because expressive Malayalam synthesis has fewer training resources than English TTS, English-to-Malayalam synthesis is anticipated to be the more challenging direction; all experimental results are therefore disaggregated by direction.
@@ -179,7 +332,12 @@ End-to-end delay is benchmarked with full model computation included using three
 Because Malayalam's agglutinative morphology frequently encodes an entire English prepositional or auxiliary phrase within a single inflected word, surface word-level BLEU underestimates valid lexical variants. Translation fidelity is therefore evaluated primarily via \textbf{chrF++} (designated as the primary metric for English$\rightarrow$Malayalam), alongside \textbf{sacreBLEU} and neural \textbf{COMET} scores, supplemented by bilingual human adequacy and fluency ratings on a 5-point Likert scale. The non-streaming offline cascade serves as the quality ceiling to quantify the exact fidelity cost of simultaneous streaming.
 
 \subsubsection{Emotion Preservation}
-Following Atmaja et al.~\cite{atmaja2025}, emotion retention is measured via classifier-based agreement rather than raw embedding cosine similarity, avoiding over-optimistic preservation estimates. Using the frozen corpus-trained SER probe applied to both source audio and synthesized target speech, four automatic metrics are computed: \textbf{balanced-accuracy ratio}, \textbf{emotion-preservation rate}, \textbf{Cohen's $\kappa$} between source and target predicted labels, and \textbf{valence--arousal similarity}. Subjective evaluation complements these metrics through a 5-point \textbf{emotion-similarity Mean Opinion Score (MOS)} and a pairwise preference test assessing perceived intensity control. All scores are reported per emotion and direction relative to a neutral-synthesis baseline.
+Following Atmaja et al.~\cite{atmaja2025}, emotion retention is measured via classifier-based agreement rather than raw embedding cosine similarity, avoiding over-optimistic preservation estimates. Let $\hat{y}_{\mathrm{src}}^{(i)}$ and $\hat{y}_{\mathrm{tgt}}^{(i)}$ denote the emotion labels predicted by the frozen corpus-trained SER probe on source and synthesized target utterances $i \in \{1,\dots,N\}$. The \textbf{Emotion-Preservation Rate (EPR)} and \textbf{Balanced-Accuracy Ratio (BAR)} are computed as:
+\begin{equation}
+\mathrm{EPR} = \frac{1}{N}\sum_{i=1}^{N} \mathbb{I}\!\left(\hat{y}_{\mathrm{src}}^{(i)} = \hat{y}_{\mathrm{tgt}}^{(i)}\right), \quad
+\mathrm{BAR} = \frac{\mathrm{BA}(\hat{\mathbf{y}}_{\mathrm{tgt}}, \mathbf{y}_{\mathrm{gold}})}{\mathrm{BA}(\hat{\mathbf{y}}_{\mathrm{src}}, \mathbf{y}_{\mathrm{gold}})},
+\end{equation}
+where $\mathrm{BA}(\cdot)$ denotes macro-averaged recall across the six emotion categories, complemented by \textbf{Cohen's $\kappa$} between source and target predicted labels and \textbf{valence--arousal similarity}. Subjective evaluation complements these metrics through a 5-point \textbf{emotion-similarity Mean Opinion Score (MOS)} and a pairwise preference test assessing perceived intensity control. All scores are reported per emotion and direction relative to a neutral-synthesis baseline.
 
 \subsubsection{Speech Quality}
 In accordance with affective TTS evaluation standards~\cite{triantafyllopoulos2023}, perceptual audio quality is assessed via \textbf{naturalness MOS} and \textbf{speaker-consistency MOS}. Given the lower maturity of expressive Malayalam TTS relative to English, Malayalam pronunciation accuracy and prosodic naturalness are audited explicitly, and any acoustic artifacts induced by extreme emotion conditioning (such as strained phonation in high-arousal anger) are documented as system limitations.

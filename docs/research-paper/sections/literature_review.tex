@@ -1,3 +1,4 @@
+% !TEX root = ../main.tex
 \section{Literature Review}
 \label{sec:lit_review}
 
@@ -17,7 +18,7 @@ Despite these broader Indic advances, literature specific to Malayalam--English 
 
 Latency in simultaneous speech translation is governed by the trade-off between reading incoming source audio and emitting target output: reading too little deprives the translator of syntactic context, whereas waiting too long introduces unacceptable conversational lag.
 
-In cascaded streaming architectures, placing a segmentation module between ASR and MT allows the translator to process syntactically complete units without waiting for full utterance boundaries. On-device implementations frequently pair streaming RNN-T ASR~\cite{sainath2020} with alignment-based streaming MT, using beam-search, timeout, and forced-finalization heuristics to bound decoder wait times. Learned read/write policies further improve upon fixed heuristics: REINA, trained with a regularized entropy-based loss, achieves superior latency--quality trade-offs, while augmented-memory streaming transformers condition policy decisions on historical context to stabilize emission timing.
+In cascaded streaming architectures, placing a segmentation model between ASR and MT allows the translator to process syntactically complete units without waiting for full utterance boundaries. On-device implementations frequently pair streaming RNN-T ASR~\cite{sainath2020} with alignment-based streaming MT, using beam-search, timeout, and forced-finalization heuristics to bound decoder wait times. Learned read/write policies further improve upon fixed heuristics: REINA, trained with a regularized entropy-based loss, achieves superior latency--quality trade-offs, while augmented-memory streaming transformers condition policy decisions on historical context to stabilize emission timing.
 
 On the synthesis side, incremental TTS generates audio from partial text prefixes, with prefix-to-prefix frameworks achieving $O(1)$ first-utterance latency relative to utterance length~\cite{ma2020} and pseudo-lookahead strategies improving prosodic continuity across chunk boundaries~\cite{saeki2021}. Fully incremental simultaneous S2ST systems combining streaming ASR, MT, and TTS evaluate listener-perceived delay using Ear-Voice Span (EVS) and speaking latency~\cite{fukuda2021}, alongside stream-level metrics such as Average Lagging (AL), Differentiable Average Lagging (DAL), and Average Proportion (AP). Practical optimizations such as pseudo-lookahead and duration scaling routinely reduce end-to-end latency by 0.2--0.5~s.
 
@@ -45,7 +46,7 @@ Existing emotional resources for Malayalam are strictly monolingual and small in
 \centering
 \caption{Summary of Related Work and the Identified Research Gap}
 \label{tab:related_work}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}X c c c c c c}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}X c c c c c c}
 \toprule
 \textbf{Study / System} & \textbf{Language Coverage} & \textbf{ASR} & \textbf{MT} & \textbf{TTS} & \textbf{Streaming} & \textbf{Emotion} & \textbf{S2ST} \\
 \midrule
